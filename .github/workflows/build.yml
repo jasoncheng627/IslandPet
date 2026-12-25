@@ -4,9 +4,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency: { group: build, cancel-in-progress: true }
 jobs:
   ipa:
-    runs-on: macos-latest
+    # Apple-silicon runners can be full for a while, so an Intel one stands in line too.
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-15, macos-15-intel] }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -26,4 +31,4 @@ jobs:
           ls Payload/IslandPet.app/PlugIns
           zip -qry IslandPet.ipa Payload
       - uses: actions/upload-artifact@v4
-        with: { name: IslandPet, path: IslandPet.ipa, retention-days: 14 }
+        with: { name: "IslandPet-${{ matrix.os }}", path: IslandPet.ipa, retention-days: 14 }
