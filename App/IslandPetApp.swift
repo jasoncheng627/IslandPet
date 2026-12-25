@@ -20,7 +20,7 @@ enum Demo {
         guard CommandLine.arguments.contains("-demo") else { return }
         let task = UIApplication.shared.beginBackgroundTask()
         _ = try? await StartPetIntent().perform()
-        try? await Task.sleep(for: .seconds(14))
+        try? await Task.sleep(for: .seconds(75))
         _ = try? await AwayIntent().perform()
         try? await Task.sleep(for: .seconds(10))
         UIApplication.shared.endBackgroundTask(task)
