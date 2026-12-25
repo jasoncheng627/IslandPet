@@ -5,6 +5,9 @@ import UserNotifications
 struct HomeView: View {
     @AppStorage(PetIsland.nagKey) private var nag = false
     @AppStorage(Weather.fahrenheitKey) private var fahrenheit = false
+    @AppStorage(Main.key) private var mainAI = "Claude"
+    @AppStorage(Main.doneKey) private var picked = false
+    @State private var picking = false
     @State private var state = PetIsland.saved
     @State private var today = Today.now
     @State private var onIsland = false
@@ -21,15 +24,17 @@ struct HomeView: View {
             List {
                 pet
                 if !problem.isEmpty { Section { Text(verbatim: problem).foregroundStyle(.red) } }
+                snacks
                 looks
                 day
-                Section { NavigationLink(l("打開別家 AI 就自動吃醋：設定教學", "Make it jealous by itself: how to")) { SetupView(l: l) } }
+                Section { NavigationLink(l("打開 AI 就自動反應：設定教學", "Make it react by itself: how to")) { SetupView(l: l) } }
                 settings
                 lines
             }
             .navigationTitle(state.pet.name(l))
         }
-        .task { reload() }
+        .sheet(isPresented: $picking, onDismiss: { picked = true; reload() }) { MainPicker(l: l, pet: state.pet) }
+        .task { reload(); if !picked { picking = true } }
         .onReceive(NotificationCenter.default.publisher(for: .petChanged)) { _ in withAnimation { state = PetIsland.saved } }
         .onChange(of: phase) { if phase == .active { reload() } }
         .onChange(of: fahrenheit) { run { await PetIsland.refreshWeather() } }
@@ -67,6 +72,21 @@ struct HomeView: View {
             Toggle(l("顯示在靈動島", "Show on the Dynamic Island"), isOn: Binding(get: { onIsland }, set: { on in run { if on { try await PetIsland.show() } else { await PetIsland.hide() } } }))
         } footer: {
             Text(verbatim: l("這個開關只管看不看得到，跟生不生氣沒關係。系統一次最多讓它待 8 小時，想要整天都在，看設定教學。", "This only shows or hides it. iOS lets it stay for 8 hours at a time; the how-to keeps it there all day."))
+        }
+    }
+
+    private var snacks: some View {
+        Section {
+            strip {
+                ForEach([Food.favourite(state.pet)] + Food.all.filter { $0 != Food.favourite(state.pet) }, id: \.self) { snack in
+                    Button { run { try await PetIsland.feed(snack) } } label: { Text(verbatim: snack).font(.system(size: 30)).frame(width: 46, height: 46) }
+                        .buttonStyle(.plain)
+                }
+            }
+        } header: {
+            Text(verbatim: l("點一個餵牠", "Tap to feed"))
+        } footer: {
+            Text(verbatim: l("第一個是\(state.pet.name(.hant))的最愛，餵一次得兩顆心。", "The first is its favorite: two hearts."))
         }
     }
 
@@ -112,6 +132,7 @@ struct HomeView: View {
 
     private var day: some View {
         Section(l("今天", "Today")) {
+            LabeledContent(l("找 \(mainAI)", "With \(mainAI)"), value: l("\(today.loyal ?? 0) 次", "\(today.loyal ?? 0)"))
             LabeledContent(l("去別家", "Visits to others"), value: l("\(today.visits) 次", "\(today.visits)"))
             LabeledContent(l("總共待了", "Time there"), value: l("\(Int(today.seconds / 60)) 分鐘", "\(Int(today.seconds / 60)) min"))
             if let most = today.byRival.max(by: { $0.value < $1.value }) {
@@ -126,6 +147,9 @@ struct HomeView: View {
 
     private var settings: some View {
         Section {
+            Button { picking = true } label: {
+                LabeledContent(l("主 AI 和吃醋對象", "Main AI and rivals"), value: mainAI).foregroundStyle(.primary)
+            }
             NavigationLink { CityView(l: l) { place in Place.chosen = place; run { await PetIsland.refreshWeather() } } } label: {
                 LabeledContent(l("天氣的城市", "Weather city"), value: state.city.isEmpty ? Place.chosen.name : "\(state.city) \(state.temperature)")
             }
@@ -197,6 +221,52 @@ struct HomeView: View {
     }
 }
 
+/// The first question: whose pet is it, and whom does it mind?
+struct MainPicker: View {
+    var l: Lang
+    var pet: Pet
+    @AppStorage(Main.key) private var mainAI = "Claude"
+    @State private var calm = Set(Main.calm)
+    @Environment(\.dismiss) private var dismiss
+    private let clay = Color(red: 0.77, green: 0.42, blue: 0.30)
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    HStack(spacing: 24) {
+                        PetView(pet: pet, mood: .happy).frame(width: 84, height: 84)
+                        PetView(pet: pet, mood: .jealous).frame(width: 84, height: 84)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .listRowBackground(Color.clear)
+                Section {
+                    Picker(l("主 AI", "Main AI"), selection: $mainAI) { ForEach(Main.choices, id: \.self) { Text(verbatim: $0).tag($0) } }
+                } footer: {
+                    Text(verbatim: l("打開它，寵物就開心。", "Opening this one makes the pet happy."))
+                }
+                Section {
+                    ForEach(Rival.names.filter { $0 != mainAI }, id: \.self) { name in
+                        Toggle(isOn: Binding(get: { !calm.contains(name) }, set: { on in
+                            if on { calm.remove(name) } else { calm.insert(name) }
+                            UserDefaults.standard.set(calm.sorted(), forKey: Main.calmKey)
+                        })) { Text(verbatim: name) }
+                    }
+                } header: {
+                    Text(verbatim: l("對誰吃醋", "Jealous of"))
+                } footer: {
+                    Text(verbatim: l("關掉的，打開也沒關係。", "It doesn't mind the ones you turn off."))
+                }
+            }
+            .tint(clay)
+            .navigationTitle(l("你的 AI 是誰？", "Who is your AI?"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(l("好了", "Done")) { dismiss() } } }
+        }
+    }
+}
+
 /// Finds any city in the world.
 struct CityView: View {
     var l: Lang
@@ -248,14 +318,15 @@ struct SetupView: View {
 
     var body: some View {
         List {
-            steps(l("第一個：打開就吃醋", "1. Jealous when you open it"), [
+            steps(l("第一個：打開就有反應", "1. React when you open it"), [
                 l("捷徑 › 自動化 › ＋ › App", "Shortcuts › Automation › + › App"),
-                l("選 ChatGPT、Gemini、豆包、DeepSeek…，「已打開」，「立即執行」", "Pick ChatGPT, Gemini… , Is Opened, Run Immediately"),
-                l("搜尋「我打開別家 AI 了」，加進去，選是哪一家", "Add “I opened another AI” and choose which one"),
+                l("選一個 AI，「已打開」，「立即執行」", "Pick one AI, Is Opened, Run Immediately"),
+                l("搜尋「我打開 AI 了」，加進去，選是哪一家", "Add “I opened an AI” and choose which one"),
+                l("每個 AI 各做一條，主 AI 也做。以後換主 AI 不用重設", "One for each AI, your main one too. Changing the main AI later needs no new setup"),
                 l("想要震動，再加一個「震動裝置」", "For a buzz, add “Vibrate Device”"),
             ])
             steps(l("第二個：離開就停止計時", "2. Stop when you leave"), [
-                l("再按 ＋ › App，選同樣那幾個", "+ › App again, the same apps"),
+                l("再按 ＋ › App，把那些 AI 全選在一起", "+ › App again, all of those apps at once"),
                 l("改成「已關閉」，「立即執行」", "Is Closed, Run Immediately"),
                 l("搜尋「我回來了」，加進去", "Add “I'm back”"),
             ])

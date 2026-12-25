@@ -9,10 +9,10 @@ struct SceneView: View {
     private var l: Lang { state.lang }
 
     var body: some View {
-        VStack(spacing: 7) {
+        VStack(spacing: 6) {
             ZStack {
-                BackdropView(place: state.backdrop.place(sky: state.sky, night: state.night))
-                PetStage(state: state, size: 53).offset(x: -10, y: 9)
+                BackdropView(place: state.backdrop.place(sky: state.sky, night: state.night), compact: true)
+                PetStage(state: state, size: 50).offset(x: -20, y: 9)
                 HStack(alignment: .top) {
                     weather
                     Spacer(minLength: 0)
@@ -21,7 +21,7 @@ struct SceneView: View {
                 .padding(6)
                 .frame(maxHeight: .infinity, alignment: .top)
             }
-            .frame(height: 74)
+            .frame(height: 69)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             HStack(spacing: 8) {
                 if state.mood == .happy {
@@ -38,7 +38,7 @@ struct SceneView: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(verbatim: text).font(.system(size: 15, weight: .bold)).frame(maxWidth: .infinity).frame(height: 33).contentShape(Capsule())
+        Text(verbatim: text).font(.system(size: 15, weight: .bold)).frame(maxWidth: .infinity).frame(height: 30).contentShape(Capsule())
     }
 
     @ViewBuilder private var weather: some View {

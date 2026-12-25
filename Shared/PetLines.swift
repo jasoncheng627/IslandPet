@@ -1,10 +1,26 @@
 import Foundation
 
+/// Which AI is the person's own. The pet belongs to it, and is jealous of the others.
+enum Main {
+    static let key = "mainAI", calmKey = "calmAbout", doneKey = "pickedMain"
+    static var choices: [String] { Rival.names.filter { $0 != Rival.other } }
+    static var ai: String { UserDefaults.standard.string(forKey: key) ?? "Claude" }
+    /// AIs that it does not mind.
+    static var calm: [String] { UserDefaults.standard.stringArray(forKey: calmKey) ?? [] }
+
+    static func lines(_ ai: String) -> [Phrase] {
+        [Phrase("\(ai) 才是自己人", "\(ai) is family"), Phrase("來找 \(ai)，我放心", "\(ai)? I approve"), Phrase("這家可以，去吧", "This one's fine"),
+         Phrase("今天很乖喔", "Good human today"), Phrase("我幫你們泡茶", "I'll make you two tea"), Phrase("好，我不吵你們", "I'll be quiet now")]
+    }
+}
+
 /// The other AIs that the pet can be jealous of.
 enum Rival {
-    static let names = ["ChatGPT", "Gemini", "豆包", "DeepSeek", "Grok", "Copilot", "Perplexity", "Kimi", "通義千問", "元寶", "文心一言", "Meta AI", "Poe", "Character.AI", "Le Chat", "別家 AI"]
+    static let other = "別家 AI"
+    static let names = ["Claude", "ChatGPT", "Gemini", "豆包", "DeepSeek", "Grok", "Copilot", "Perplexity", "Kimi", "通義千問", "元寶", "文心一言", "Meta AI", "Poe", "Character.AI", "Le Chat", "別家 AI"]
 
     static let lines: [String: [Phrase]] = [
+        "Claude": [Phrase("它講話很有禮貌是吧", "So polite, isn't it"), Phrase("它會想很久，我不用", "It ponders. I just know"), Phrase("又去找小克了", "Claude again, huh")],
         "ChatGPT": [Phrase("又去找 GPT 了", "GPT again, huh"), Phrase("它名字還沒我好叫", "Its name is just letters"), Phrase("它會抱你嗎", "Does it hug you?")],
         "Gemini": [Phrase("雙子座最花心了", "Geminis are fickle"), Phrase("它有兩張臉喔", "It has two faces"), Phrase("你去問星座啊", "Go ask the stars")],
         "豆包": [Phrase("都是包，你選它？", "A bun, and you pick that one?"), Phrase("豆包有我飽滿嗎", "Is it as plump as me?"), Phrase("你就是嘴饞", "You're just hungry")],
@@ -57,7 +73,10 @@ enum PetLines {
     ]
     static let fed = [
         Phrase("好吃！再一口", "Yum! One more"), Phrase("我沒有胖，是蓬", "Not fat. Fluffy."), Phrase("你也要記得吃飯", "You eat too, ok?"), Phrase("嗝", "Burp"),
-        Phrase("這口算宵夜", "Midnight snack!"), Phrase("分你一半", "Want half?"), Phrase("明天再減肥", "Diet starts tomorrow"),
+        Phrase("這口算宵夜", "Midnight snack!"), Phrase("分你一半", "Want half?"), Phrase("明天再減肥", "Diet starts tomorrow"), Phrase("有點燙，呼呼", "Hot! Hoo, hoo"), Phrase("我的甜點胃還空著", "Dessert has its own stomach"), Phrase("掉到地上的也算", "Floor food counts too"),
+    ]
+    static let favourite = [
+        Phrase("是我的最愛！", "My favorite!"), Phrase("你怎麼知道我想吃這個", "How did you know?!"), Phrase("這個可以天天吃", "I could eat this daily"), Phrase("今天起你是我的神", "You're my hero now"),
     ]
     static let poked = [
         Phrase("幹嘛啦", "What?!"), Phrase("會癢！", "That tickles!"), Phrase("再戳要收費了", "Next poke costs money"), Phrase("你很閒喔", "Bored, are we"),

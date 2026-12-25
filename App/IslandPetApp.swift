@@ -7,6 +7,7 @@ struct IslandPetApp: App {
             #if DEBUG
             if CommandLine.arguments.contains("-gallery") { GalleryView(page: 0) }
             else if CommandLine.arguments.contains("-gallery2") { GalleryView(page: 1) }
+            else if CommandLine.arguments.contains("-gallery3") { MainPicker(l: .hant, pet: .bun) }
             else { HomeView() }
             #else
             HomeView()
@@ -45,6 +46,7 @@ struct GalleryView: View {
         VStack(spacing: 6) {
             island(.init(pet: .bun, backdrop: .room, mood: .jealous, line: "你去，我不難過（假的）", awaySince: .now.addingTimeInterval(-754), rival: "DeepSeek", hearts: 16, city: "台北", temperature: "15°", sky: .rain))
             island(.init(pet: .penguin, hat: .santa, backdrop: .snow, lang: .en, line: "It's fine. I'm used to it", hearts: 128, city: "Reykjavík", temperature: "-3°", sky: .snow))
+            island(.init(pet: .bun, hat: .party, backdrop: .party, line: "好吃！再一口", hearts: 11, city: "台北", temperature: "13°", sky: .rain))
             island(.init(pet: .boba, hat: .shades, backdrop: .beach, pose: .love, lang: .hans, line: Lang.hans("全糖的喜歡你", ""), hearts: 42, city: "東京", temperature: "24°"))
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
                 ForEach(Backdrop.allCases.filter { $0 != .auto }) { place in

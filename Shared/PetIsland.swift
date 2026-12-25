@@ -37,14 +37,25 @@ enum PetIsland {
         let content = ActivityContent(state: state, staleDate: nil)
         if let limit = renewAfter, current != nil, age > limit { await hide() }
         if let activity = current {
-            let note = alert ? AlertConfiguration(title: LocalizedStringResource(stringLiteral: state.pet.name(state.lang)), body: LocalizedStringResource(stringLiteral: state.line), sound: .default) : nil
-            await activity.update(content, alertConfiguration: note)
+            await activity.update(content, alertConfiguration: alert ? note(state) : nil)
         } else if start, ActivityAuthorizationInfo().areActivitiesEnabled {
-            _ = try Activity.request(attributes: PetAttributes(), content: content, pushType: nil)
+            let activity = try Activity.request(attributes: PetAttributes(), content: content, pushType: nil)
             UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: startedKey)
+            if alert {
+                // a new one opens only with an alert of its own
+                try? await Task.sleep(for: .seconds(0.6))
+                await activity.update(content, alertConfiguration: note(state))
+            }
         }
         if alert { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate) }
     }
+
+    private static func note(_ state: PetAttributes.ContentState) -> AlertConfiguration {
+        AlertConfiguration(title: LocalizedStringResource(stringLiteral: state.pet.name(state.lang)), body: LocalizedStringResource(stringLiteral: state.line), sound: .default)
+    }
+
+    /// An update right after an alert can close the opened island, so what follows waits.
+    private static let openTime = Duration.seconds(6)
 
     /// A few poses in a row. Each one is an update, and the system moves smoothly from one to the next.
     private static func play(_ poses: [(Pose, Double)]) async {
@@ -69,21 +80,54 @@ enum PetIsland {
 
     // MARK: Away and back
 
+    /// An AI's app was opened: its own one, one it does not mind, or a rival.
+    static func opened(_ ai: String) async throws {
+        if ai == Main.ai { try await visitMain() } else if !Main.calm.contains(ai) { try await leave(for: ai) }
+    }
+
+    private static func visitMain() async throws {
+        endVisit()
+        let first = Date.now.timeIntervalSince1970 - UserDefaults.standard.double(forKey: "mainAt") > 600
+        UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: "mainAt")
+        try await change(alert: true, renewAfter: 4 * 3600) {
+            $0.mood = .happy
+            $0.pose = .love
+            $0.awaySince = nil
+            if first { $0.hearts += 1 }
+            $0.line = PetLines.pick(Main.lines(Main.ai), for: $0)
+        }
+        Today.edit { $0.loyal = ($0.loyal ?? 0) + 1 }
+        try? await Task.sleep(for: openTime)
+        try? await change(start: false) { $0.pose = .idle }
+        await refreshWeather()
+    }
+
     static func leave(for rival: String) async throws {
+        // straight from one AI to the next: the "closed" of the first can come after the "opened" of the second
+        if saved.awaySince != nil { UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: "switchedAt") }
         endVisit()
         try await change(alert: true, renewAfter: 4 * 3600) {
             $0.mood = .jealous
+            $0.pose = .idle
             $0.rival = rival
             $0.awaySince = .now
             $0.line = PetLines.pick(PetLines.away, for: $0, extra: .jealous, rival: rival)
         }
         Today.edit { $0.visits += 1; $0.byRival[rival, default: 0] += 1 }
         await nag(about: rival)
+        try? await Task.sleep(for: openTime)
+        guard saved.rival == rival, saved.awaySince != nil else { return }
         await play([(.squash, 0.25), (.left, 0.2), (.right, 0.2), (.left, 0.2), (.right, 0.2)])
         await refreshWeather()
     }
 
     static func comeBack() async throws {
+        if saved.awaySince != nil, Date.now.timeIntervalSince1970 - UserDefaults.standard.double(forKey: "switchedAt") < 3 { return }
+        if saved.awaySince == nil, saved.mood == .happy {
+            // its own AI was closed: nothing to say
+            try await change(renewAfter: 4 * 3600) { _ in }
+            return
+        }
         endVisit()
         try await change(renewAfter: 4 * 3600) {
             $0.awaySince = nil
@@ -115,12 +159,13 @@ enum PetIsland {
         await play([(.love, 0.7), (.left, 0.25), (.right, 0.25), (.love, 0.6)])
     }
 
-    static func feed() async throws {
-        let snack = ["🍪", "🍓", "🍙", "🧋", "🍕", "🍩", "🥟", "🍉", "🍜", "🍰"].randomElement() ?? "🍪"
+    static func feed(_ choice: String? = nil) async throws {
+        let snack = choice ?? Food.random(for: saved.pet)
+        let best = snack == Food.favourite(saved.pet)
         try await change(start: false) { $0.snack = snack; $0.pose = .snack }
         try? await Task.sleep(for: .seconds(0.45))
         await play([(.bite, 0.3), (.squash, 0.18), (.stretch, 0.18), (.squash, 0.18)])
-        try await give(PetLines.fed, hearts: 1, pose: .love)
+        try await give(best ? PetLines.favourite : PetLines.fed, hearts: best ? 2 : 1, pose: .love)
         await play([(.love, 0.8)])
     }
 
@@ -189,6 +234,8 @@ enum PetIsland {
 struct Today: Codable {
     var day = Today.stamp
     var visits = 0
+    /// Visits to its own AI.
+    var loyal: Int?
     var seconds: TimeInterval = 0
     var byRival: [String: Int] = [:]
 

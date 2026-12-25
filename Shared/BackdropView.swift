@@ -3,6 +3,8 @@ import SwiftUI
 /// The place behind the pet: a sky, a ground and a few things standing in it. It fills any wide box.
 struct BackdropView: View {
     var place: Backdrop
+    /// On the island: the things keep clear of the weather, the pet and the words.
+    var compact = false
 
     private struct Thing: Identifiable {
         var id: Int
@@ -61,13 +63,24 @@ struct BackdropView: View {
         return list.enumerated().map { Thing(id: $0.offset, icon: $0.element.0, x: $0.element.1, y: $0.element.2, size: $0.element.3, color: $0.element.4) }
     }
 
+    private func clear(_ all: [Thing]) -> [Thing] {
+        func put(_ thing: Thing?, _ x: Double, _ y: Double, _ most: Double) -> Thing? {
+            guard var thing else { return nil }
+            thing.x = x; thing.y = y; thing.size = min(thing.size, most)
+            return thing
+        }
+        let left = all.filter { $0.x < 0.36 }, right = all.filter { $0.x > 0.5 }
+        return [put(left.first { $0.y >= 0.4 }, 0.17, 0.66, 0.46), put(left.first { $0.y < 0.4 }, 0.31, 0.32, 0.26),
+                put(right.first { $0.y >= 0.5 }, 0.585, 0.68, 0.36), put(right.first { $0.y < 0.5 }, 0.585, 0.24, 0.26)].compactMap { $0 }
+    }
+
     var body: some View {
         GeometryReader { box in
             let w = box.size.width, h = box.size.height
             ZStack {
                 LinearGradient(colors: sky, startPoint: .top, endPoint: .bottom)
                 Ellipse().fill(ground).frame(width: w * 1.3, height: h * 0.62).position(x: w / 2, y: h * 1.04)
-                ForEach(things) { thing in
+                ForEach(compact ? clear(things) : things) { thing in
                     Image(systemName: thing.icon).resizable().scaledToFit().foregroundStyle(thing.color)
                         .frame(width: thing.size * h * 1.2, height: thing.size * h).position(x: thing.x * w, y: thing.y * h)
                 }

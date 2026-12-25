@@ -65,7 +65,10 @@ jobs:
           xcrun simctl launch "$id" com.jasoncheng627.islandpet -gallery2
           sleep 12; xcrun simctl io "$id" screenshot pictures/gallery2.png
           xcrun simctl terminate "$id" com.jasoncheng627.islandpet
-          xcrun simctl launch "$id" com.jasoncheng627.islandpet
+          xcrun simctl launch "$id" com.jasoncheng627.islandpet -gallery3
+          sleep 10; xcrun simctl io "$id" screenshot pictures/gallery3.png
+          xcrun simctl terminate "$id" com.jasoncheng627.islandpet
+          xcrun simctl launch "$id" com.jasoncheng627.islandpet -pickedMain YES
           sleep 12; xcrun simctl io "$id" screenshot pictures/app.png
       - name: Keep the pictures on their own branch
         if: always()

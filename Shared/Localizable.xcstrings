@@ -53,36 +53,36 @@
         }
       }
     },
-    "我打開別家 AI 了": {
+    "我打開 AI 了": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "我打开别家 AI 了"
+            "value": "我打开 AI 了"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I opened another AI"
+            "value": "I opened an AI"
           }
         }
       }
     },
-    "寵物會吃醋，開始算你待了多久。": {
+    "選是哪一家。是主 AI 它就開心，是別家它就吃醋、開始計時。": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "宠物会吃醋，开始算你待了多久。"
+            "value": "选是哪一家。是主 AI 它就开心，是别家它就吃醋、开始计时。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pet gets jealous and starts counting."
+            "value": "Choose which one. Your main AI makes it happy, any other makes it jealous."
           }
         }
       }

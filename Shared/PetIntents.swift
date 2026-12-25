@@ -22,12 +22,12 @@ struct RivalOptions: DynamicOptionsProvider {
 }
 
 struct AwayIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "我打開別家 AI 了"
-    static var description = IntentDescription("寵物會吃醋，開始算你待了多久。")
+    static var title: LocalizedStringResource = "我打開 AI 了"
+    static var description = IntentDescription("選是哪一家。是主 AI 它就開心，是別家它就吃醋、開始計時。")
     @Parameter(title: "哪一家", optionsProvider: RivalOptions()) var rival: String?
     init() {}
     @MainActor func perform() async throws -> some IntentResult {
-        try await PetIsland.leave(for: rival ?? "ChatGPT")
+        try await PetIsland.opened( rival ?? "ChatGPT")
         return .result()
     }
 }
