@@ -63,7 +63,7 @@ jobs:
           sleep 30; xcrun simctl io "$id" screenshot pictures/gallery.png
           xcrun simctl terminate "$id" com.jasoncheng627.islandpet
           xcrun simctl launch "$id" com.jasoncheng627.islandpet -gallery2
-          sleep 12; xcrun simctl io "$id" screenshot pictures/gallery2.png
+          sleep 35; xcrun simctl io "$id" screenshot pictures/gallery2.png
           xcrun simctl terminate "$id" com.jasoncheng627.islandpet
           xcrun simctl launch "$id" com.jasoncheng627.islandpet -gallery3
           sleep 10; xcrun simctl io "$id" screenshot pictures/gallery3.png

@@ -223,19 +223,19 @@
         }
       }
     },
-    "去別家了": {
+    "打開 AI 了": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "去别家了"
+            "value": "打开 AI 了"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opened another AI"
+            "value": "Opened an AI"
           }
         }
       }
