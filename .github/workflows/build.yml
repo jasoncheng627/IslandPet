@@ -12,14 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -version
-      - run: brew install xcodegen
-      - run: xcodegen generate
+      - run: curl -sSfL -o "$RUNNER_TEMP/x.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip && unzip -q "$RUNNER_TEMP/x.zip" -d "$RUNNER_TEMP" && "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
       - name: Build without signing
         run: |
           set -o pipefail
           xcodebuild -project IslandPet.xcodeproj -scheme IslandPet -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" IDEBuildingContinueBuildingAfterErrors=YES build
       - name: Pack
         run: |
           mkdir Payload
@@ -54,7 +53,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen && xcodegen generate
+      - run: curl -sSfL -o "$RUNNER_TEMP/x.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip && unzip -q "$RUNNER_TEMP/x.zip" -d "$RUNNER_TEMP" && "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
       - name: Build for the simulator
         run: |
           set -o pipefail
