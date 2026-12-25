@@ -3,7 +3,7 @@ on:
   push: { branches: [main] }
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency: { group: build, cancel-in-progress: true }
 jobs:
   ipa:
@@ -26,8 +26,15 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/IslandPet.app Payload/
           ls Payload/IslandPet.app/PlugIns
           zip -qry IslandPet.ipa Payload
+          for p in Payload/IslandPet.app/Info.plist Payload/IslandPet.app/PlugIns/IslandPetWidget.appex/Info.plist; do plutil -p "$p" | grep -E 'Identifier|DisplayName|Version|LiveActivities|Icon'; done
+          find Payload -type f; lipo -info Payload/IslandPet.app/IslandPet; ls -l IslandPet.ipa
       - uses: actions/upload-artifact@v4
         with: { name: IslandPet, path: IslandPet.ipa, retention-days: 14 }
+      - name: Put it on the Releases page
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --prerelease --title "最新測試版" --notes "還在測試。用 Sideloadly 裝，做法看 README。"
+          gh release upload latest IslandPet.ipa --clobber
   pictures:
     needs: ipa
     runs-on: macos-15-intel
@@ -52,6 +59,9 @@ jobs:
           xcrun simctl launch "$id" com.apple.Preferences
           sleep 4; xcrun simctl io "$id" screenshot pictures/2-compact.png
           for i in 3 4 5 6 7 8 9; do sleep 1; xcrun simctl io "$id" screenshot "pictures/$i.png"; done
-      - uses: actions/upload-artifact@v4
+      - name: Keep the pictures on their own branch
         if: always()
-        with: { name: pictures, path: pictures, retention-days: 7 }
+        run: |
+          cd pictures && git init -q -b pictures && git add . 
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "模擬器照片"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pictures
