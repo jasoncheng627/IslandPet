@@ -1,92 +1,92 @@
 <div align="center">
 
-<img src="App/Assets.xcassets/AppIcon.appiconset/icon.png" width="110" alt="小籠包上島的圖示">
+**English** · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
-# 小籠包上島 IslandPet
+<img src="App/Assets.xcassets/AppIcon.appiconset/icon.png" width="110" alt="IslandPet icon">
 
-**住在 iPhone 靈動島上、會吃醋的小寵物。**<br>
-打開你的主 AI，它就開心；打開別家，它就吃醋、開始計時。
+# IslandPet
 
-[**下載最新版**](https://github.com/jasoncheng627/IslandPet/releases/tag/latest) · [怎麼安裝](#安裝) · [English](README.en.md)
+**A jealous little pet that lives on your iPhone's Dynamic Island.**<br>
+Open your main AI and it is happy. Open another one and it sulks and starts a timer.
 
-![靈動島展開的樣子](docs/island.png)
+[**Download**](https://github.com/jasoncheng627/IslandPet/releases/tag/latest) · [Install](#install)
+
+![The opened island](docs/island.png)
 
 </div>
 
-## 它會做什麼
+## What it does
 
-- **吃醋**：自己選主 AI 是誰、對誰吃醋。認得 Claude、ChatGPT、Gemini、豆包、DeepSeek、Grok、Kimi 等十幾家，每家的台詞都不一樣，也可以自己寫
-- **互動**：在島上就能哄它、餵它、戳它，都有小動畫。心夠多，關係會升級
-- **吃東西**：五十幾種食物，每個角色有自己的最愛
-- **聲音**：每個角色一種柔和的樂器聲，靜音時不會響，也可以關掉
-- **背景和天氣**：10 種背景，可以跟著天氣自己換；天氣可以選世界上任何城市
-- **紀錄**：今天去了別家幾次、待了多久；待太久可以通知你
-- **語言**：繁體中文、简体中文、English
+- **Jealousy**: choose your main AI and whom the pet minds. It knows Claude, ChatGPT, Gemini, Doubao, DeepSeek, Grok, Kimi and more, with lines for each. You can add your own
+- **Play**: cheer it up, feed it or poke it right on the island. Enough hearts and your bond grows
+- **Food**: over fifty snacks, and each pet has a favorite
+- **Sounds**: a soft instrument for each character, quiet in silent mode, and you can turn them off
+- **Places and weather**: 10 backdrops that can follow the weather of any city in the world
+- **The day**: how often and how long you were with other AIs, with optional reminders
+- **Languages**: English, 繁體中文, 简体中文
 
-沒有帳號、沒有追蹤，紀錄只留在手機裡。只有查天氣會連網，用的是 [Open-Meteo](https://open-meteo.com)。
+No account and no tracking. Your records stay on the phone. Only the weather goes online, through [Open-Meteo](https://open-meteo.com).
 
-## 17 個角色
+## 17 characters
 
-![全部角色](docs/pets.png)
+![All characters](docs/pets.png)
 
-13 個小寵物是自己畫的，還可以戴聖誕帽、皇冠、蝴蝶結、派對帽、墨鏡。Claude 御姐、大肥魚、GPT 白龍、Grok 小惡魔來自社群，作者見[授權](#授權)。
+Thirteen are drawn for this app and can wear a Santa hat, a crown, a bow, a party hat or shades. Claude Lady, Big Fat Fish, GPT Dragon and Grok Imp come from the community; see [License](#license).
 
-## App 裡面
+## Inside the app
 
-![App 畫面](docs/app.png)
+![The app](docs/app.png)
 
-## 安裝
+## Install
 
-需要 iOS 17 以上。靈動島要有靈動島的機型（iPhone 14 Pro 以後大多有），其他機型會顯示在鎖定畫面。
+You need iOS 17 or later. The island needs a model that has one (most since the iPhone 14 Pro); other models show the pet on the Lock Screen.
 
-不用 Mac，不用越獄。因為還沒上架 App Store，要自己簽名安裝；免費 Apple ID 同時只能裝 3 個，每 7 天要重新簽一次。
+No Mac and no jailbreak. It is not on the App Store, so you sign it yourself. A free Apple ID allows 3 such apps at a time, for 7 days each.
 
-**用電腦（Windows 或 Mac）**
+**With a computer (Windows or Mac)**
 
-1. 下載 [IslandPet.ipa](https://github.com/jasoncheng627/IslandPet/releases/download/latest/IslandPet.ipa)
-2. 安裝 [Sideloadly](https://sideloadly.io)，iPhone 接上電腦
-3. 把 .ipa 拖進去，填 Apple ID，按 Start（建議用另外申請的 Apple ID）
-4. iPhone：設定 › 一般 › VPN 與裝置管理 › 信任；再到 隱私權與安全性 打開「開發者模式」
+1. Download [IslandPet.ipa](https://github.com/jasoncheng627/IslandPet/releases/download/latest/IslandPet.ipa)
+2. Install [Sideloadly](https://sideloadly.io) and connect the iPhone
+3. Drop the .ipa in, enter an Apple ID (a spare one is best) and press Start
+4. On the iPhone, trust the profile in Settings › General › VPN & Device Management, then turn on Developer Mode in Privacy & Security
 
-更新時，用同一個 Apple ID 直接蓋上去，愛心和設定會留著。
+To update, install the new version over the old one with the same Apple ID. Hearts and settings stay.
 
-**用 AltStore 或 SideStore**
-
-在「來源」加入這個網址（還沒在每個 iOS 版本上試過）：
+**With AltStore or SideStore**, add this source (not yet tried on every iOS version):
 
 ```
 https://github.com/jasoncheng627/IslandPet/releases/download/latest/apps.json
 ```
 
-## 讓它自動反應
+## Make it react by itself
 
-iPhone 不讓 App 自己建立自動化，所以要在「捷徑」› 自動化 做一次，App 裡也有教學。全部選「立即執行」。
+iOS does not let an app create automations, so set these up once in Shortcuts › Automation, each with Run Immediately.
 
-| 什麼時候 | 動作 |
+| When | Action |
 | --- | --- |
-| 某個 AI 的 App「已打開」（每家一條，主 AI 也做） | 我打開 AI 了，選是哪一家 |
-| 那些 App「已關閉」（全部選在一條） | 我回來了 |
-| 每天 06:00、13:30、21:00 | 把寵物放到靈動島 |
+| An AI's app Is Opened (one for each, your main one too) | I opened an AI, then choose which one |
+| Those apps Is Closed (all in one) | I'm back |
+| Daily at 06:00, 13:30 and 21:00 | Put the pet on the Dynamic Island |
 
-最後一條是因為系統一次只讓它待 8 小時，定時重放就整天都在。想要震動，就在第一種裡再加「震動裝置」。
+iOS lets it stay for 8 hours at a time, so the last one keeps it there all day. For a buzz, add “Vibrate Device” to the first one.
 
-**小提醒**：長按靈動島會展開，點一下是打開 App。過一下自己收起來是系統規定的，鎖定畫面上則一直是大的。
+**Tip**: touch and hold the island to open it; a tap opens the app. It closes by itself after a moment, which iOS decides. On the Lock Screen it stays large.
 
-## 自己改
+## Build your own
 
-Fork 之後，把 `project.yml` 裡的 bundle id 換成自己的，push 到 `main`，GitHub Actions 就會用雲端 Mac 編出沒簽名的 .ipa，放到 Releases。
+Fork it, change the bundle id in `project.yml` and push to `main`. GitHub Actions builds an unsigned .ipa on a cloud Mac and puts it on Releases.
 
-| 想改什麼 | 檔案 |
+| To change | File |
 | --- | --- |
-| 台詞、認得哪些 AI | `Shared/PetLines.swift` |
-| 角色和帽子 | `Shared/PetView.swift` |
-| 背景 | `Shared/BackdropView.swift` |
-| 食物 | `Shared/Food.swift` |
-| 聲音 | `Tools/make_sounds.py`，改完執行一次 |
+| Lines, and which AIs it knows | `Shared/PetLines.swift` |
+| Pets and hats | `Shared/PetView.swift` |
+| Backdrops | `Shared/BackdropView.swift` |
+| Food | `Shared/Food.swift` |
+| Sounds | `Tools/make_sounds.py`, then run it once |
 
-## 授權
+## License
 
-- 程式、聲音和自己畫的 13 個角色：[MIT](LICENSE)
-- 四個社群角色的圖：[CC BY-NC-SA 4.0](ART-LICENSE.md)，**不能商用**。立繪來自 [CrossPet](https://github.com/lokicorvus/crosspet)；設定來自 B 站 ZipZipPipe、上善無形和社群。上面的畫面圖裡有這些角色，也適用同樣的授權
+- Code, sounds and the 13 drawn pets: [MIT](LICENSE)
+- The four community characters: [CC BY-NC-SA 4.0](ART-LICENSE.md), **no commercial use**. Pictures by [CrossPet](https://github.com/lokicorvus/crosspet), designs by ZipZipPipe, 上善无形 and the community. The screenshots here show them, so the same terms apply
 
-非官方同人作品。Claude、ChatGPT、DeepSeek、Grok 等名稱是各自公司的商標，和本專案無關。
+An unofficial fan work, not linked to Anthropic, OpenAI, DeepSeek, xAI or any other company named here.

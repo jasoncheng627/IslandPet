@@ -16,3 +16,9 @@
 - 改了要用同樣的授權分享
 
 Claude、GPT、DeepSeek、Grok 是各自公司的商標。這是非官方的同人作品，和這些公司無關。作者如果希望移除，請開 Issue。
+
+## In English
+
+The pictures of Claude Lady, Big Fat Fish, GPT Dragon and Grok Imp (in `Shared/Community.xcassets`, `App/CommunityLarge.xcassets` and the screenshots in `docs/`) are not under this project's MIT license. They come from [CrossPet](https://github.com/lokicorvus/crosspet) and are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): give credit, no commercial use, share changes under the same license.
+
+Designs: Big Fat Fish by 上善无形 (original) and ZipZipPipe (whale maid); GPT Dragon and Grok Imp by ZipZipPipe; Claude Lady by the community. Changes made here: cropped, scaled, padded to squares, and round head icons cut out.
