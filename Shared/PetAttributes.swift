@@ -6,7 +6,31 @@ enum Mood: String, Codable, Hashable, CaseIterable { case happy, jealous, sulkin
 enum Pet: String, Codable, Hashable, CaseIterable, Identifiable {
     case bun = "小籠包", bear = "胖熊", cat = "胖貓", half = "半半"
     case rabbit = "兔兔", panda = "熊貓", frog = "青蛙", penguin = "企鵝", chick = "小雞", ghost = "小鬼", onigiri = "飯糰", boba = "珍奶", toast = "吐司"
+    // pictures by the community, see ART-LICENSE.md
+    case claudia = "Claude 御姐", whale = "大肥魚", dragon = "GPT 白龍", imp = "Grok 小惡魔"
     var id: String { rawValue }
+
+    /// The start of its pictures' names, for a pet that is a picture and not drawn in code.
+    var picture: String? {
+        switch self {
+        case .claudia: "claudia"
+        case .whale: "whale"
+        case .dragon: "dragon"
+        case .imp: "imp"
+        default: nil
+        }
+    }
+
+    /// The AI that it stands for: it is never jealous of itself.
+    var ownAI: String? {
+        switch self {
+        case .claudia: "Claude"
+        case .whale: "DeepSeek"
+        case .dragon: "ChatGPT"
+        case .imp: "Grok"
+        default: nil
+        }
+    }
 
     func name(_ l: Lang) -> String {
         switch self {
@@ -23,6 +47,10 @@ enum Pet: String, Codable, Hashable, CaseIterable, Identifiable {
         case .onigiri: l("飯糰", "Onigiri")
         case .boba: l("珍奶", "Boba")
         case .toast: l("吐司", "Toast")
+        case .claudia: l("Claude 御姐", "Claude Lady")
+        case .whale: l("大肥魚", "Big Fat Fish")
+        case .dragon: l("GPT 白龍", "GPT Dragon")
+        case .imp: l("Grok 小惡魔", "Grok Imp")
         }
     }
 }

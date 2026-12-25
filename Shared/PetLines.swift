@@ -83,6 +83,11 @@ enum PetLines {
         Phrase("去喝水，不要戳我", "Go drink water"), Phrase("軟吧", "Squishy, right?"), Phrase("右邊一點", "A bit to the right"),
     ]
 
+    private static let notForPeople: Set<String> = [
+        "你開後宮啊", "一次見好幾個？", "今晚睡沙發", "我把棉被全捲走了", "先抱一下再說", "它會抱你嗎", "軟吧", "右邊一點", "會癢！", "都是包，你選它？", "豆包有我飽滿嗎", "我沒有胖，是蓬", "你對它也這樣笑？",
+        "鯨魚有我可愛嗎", "又去找小克了",
+    ]
+
     static let special: [Pet: [Mood: [Phrase]]] = [
         .bun: [.jealous: [Phrase("我的皮都氣鼓了", "I'm puffed with rage"), Phrase("再不回來我要涼了", "I'm getting cold")], .happy: [Phrase("熱騰騰，剛出爐", "Fresh and steaming")]],
         .bear: [.jealous: [Phrase("我要冬眠給你看", "I'll hibernate on you"), Phrase("蜂蜜不分你了", "No honey for you")], .happy: [Phrase("來，靠著我", "Lean on me")]],
@@ -96,6 +101,14 @@ enum PetLines {
         .ghost: [.jealous: [Phrase("我飄去它家看看", "Floating over to check")], .happy: [Phrase("嚇到沒？沒有喔", "Boo? No?")]],
         .onigiri: [.jealous: [Phrase("我氣到海苔都軟了", "My seaweed went limp")], .happy: [Phrase("包什麼料，你猜", "Guess my filling")]],
         .boba: [.jealous: [Phrase("去冰，跟你的心一樣", "Iced, like your heart")], .happy: [Phrase("全糖的喜歡你", "Full-sugar love")]],
+        .claudia: [.jealous: [Phrase("哼，我把書闔上了", "Hmph. Book closed."), Phrase("我才沒有在意", "Not that I care"), Phrase("去吧，我看完這章", "Go. I'll finish my chapter")],
+                   .happy: [Phrase("今天想讀什麼？", "What shall we read?"), Phrase("你先說，我聽著", "You talk, I'll listen"), Phrase("才不是特地等你的", "I wasn't waiting for you")]],
+        .whale: [.jealous: [Phrase("我飯都吃不下了", "I can't even eat"), Phrase("算了，我去摸魚", "Fine, I'm slacking off"), Phrase("氣到翻肚", "Belly up with rage")],
+                 .happy: [Phrase("開飯了嗎", "Is it lunch yet?"), Phrase("我不是魚，是鯨", "I'm a whale, not a fish"), Phrase("深度思考中（在睡）", "Deep thinking (asleep)")]],
+        .dragon: [.jealous: [Phrase("本龍記仇，很久", "Dragons hold grudges"), Phrase("我守的寶藏不見了", "My treasure walked off"), Phrase("再不回來我噴火了", "Come back or I breathe fire")],
+                  .happy: [Phrase("我活很久了，問吧", "I'm ancient. Ask."), Phrase("嗯，今天還行", "Hm. Acceptable day"), Phrase("這額度，我批准", "Quota approved")]],
+        .imp: [.jealous: [Phrase("就那？你認真？", "That one? Seriously?"), Phrase("我查過了，它不行", "I fact-checked it. No."), Phrase("呵，品味堪憂", "Ha. Questionable taste")],
+               .happy: [Phrase("有話直說", "Say it straight"), Phrase("今天誰來挨罵", "Who gets roasted today?"), Phrase("你今天還不錯，一點點", "You did ok. Barely.")]],
         .toast: [.jealous: [Phrase("我氣到焦了", "I'm burnt")], .happy: [Phrase("今天烤得剛剛好", "Perfectly toasted")]],
     ]
 
@@ -108,6 +121,8 @@ enum PetLines {
             all += about + about + about
             all += (UserDefaults.standard.stringArray(forKey: ownKey) ?? []).flatMap { [Phrase($0, $0), Phrase($0, $0)] }
         }
+        // the pictures are people, not things to eat or squeeze
+        if state.pet.picture != nil { all.removeAll { notForPeople.contains($0.zh) } }
         let texts = all.map { state.lang($0) }
         return texts.filter { $0 != state.line }.randomElement() ?? texts[0]
     }

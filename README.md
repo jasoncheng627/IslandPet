@@ -4,7 +4,8 @@
 
 ![畫面](https://raw.githubusercontent.com/jasoncheng627/IslandPet/pictures/gallery2.png)
 
-- 13 個角色、5 種配件、10 種背景（也可以跟著天氣自己換）
+- 社群角色：Claude 御姐、大肥魚、GPT 白龍、Grok 小惡魔
+- 另外 13 個自己畫的角色、5 種配件、10 種背景（也可以跟著天氣自己換）
 - 吃醋時可以「哄哄他」或「不管他」，平常可以「餵一口」「戳一下」，都有小動畫；心夠多關係會升級
 - 自己選主 AI 是誰、對誰吃醋：打開主 AI 它開心，打開別家它吃醋
 - 五十幾種食物，每個角色有自己的最愛
@@ -53,4 +54,4 @@ iPhone 不讓 App 自己建立自動化，所以要在「捷徑」手動做，Ap
 - 角色：`Shared/PetView.swift`
 - 背景：`Shared/BackdropView.swift`
 
-MIT 授權。
+程式和自己畫的角色是 MIT 授權。四個社群角色的圖是 **CC BY-NC-SA 4.0**（不能商用），作者和條款見 [ART-LICENSE.md](ART-LICENSE.md)。

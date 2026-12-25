@@ -30,6 +30,7 @@ struct HomeView: View {
                 Section { NavigationLink(l("打開 AI 就自動反應：設定教學", "Make it react by itself: how to")) { SetupView(l: l) } }
                 settings
                 lines
+                Section { NavigationLink(l("角色圖的作者與授權", "Art credits")) { CreditsView(l: l) } }
             }
             .navigationTitle(state.pet.name(l))
         }
@@ -93,13 +94,15 @@ struct HomeView: View {
     private var looks: some View {
         Section(l("打扮", "Looks")) {
             strip {
-                ForEach(Pet.allCases) { item in
+                ForEach(Pet.allCases.filter { $0.picture != nil } + Pet.allCases.filter { $0.picture == nil }) { item in
                     choice(item.name(l), on: state.pet == item) { PetView(pet: item, mood: .happy).frame(width: 54, height: 54) } action: { edit { $0.pet = item } }
                 }
             }
-            strip {
-                ForEach(Hat.allCases) { item in
-                    choice(item.name(l), on: state.hat == item) { PetView(pet: state.pet, mood: .happy, hat: item).frame(width: 50, height: 54) } action: { edit { $0.hat = item } }
+            if state.pet.picture == nil {
+                strip {
+                    ForEach(Hat.allCases) { item in
+                        choice(item.name(l), on: state.hat == item) { PetView(pet: state.pet, mood: .happy, hat: item).frame(width: 50, height: 54) } action: { edit { $0.hat = item } }
+                    }
                 }
             }
             strip {
@@ -309,6 +312,29 @@ struct CityView: View {
                 }
             }
         }
+    }
+}
+
+struct CreditsView: View {
+    var l: Lang
+
+    var body: some View {
+        List {
+            Section(l("Claude 御姐、大肥魚、GPT 白龍、Grok 小惡魔", "Claude Lady, Big Fat Fish, GPT Dragon, Grok Imp")) {
+                Text(verbatim: l("立繪：CrossPet", "Pictures: CrossPet"))
+                Text(verbatim: l("大肥魚：原型「溟月」上善無形，鯨魚娘 ZipZipPipe", "Big Fat Fish: 上善无形 (original), ZipZipPipe (whale maid)"))
+                Text(verbatim: l("GPT 白龍、Grok 小惡魔的設定：B 站 ZipZipPipe", "GPT Dragon, Grok Imp designs: ZipZipPipe"))
+                Text(verbatim: l("Claude 御姐：社群設定", "Claude Lady: a community design"))
+                if let url = URL(string: "https://github.com/lokicorvus/crosspet") { Link("github.com/lokicorvus/crosspet", destination: url) }
+            }
+            Section {
+                if let url = URL(string: "https://creativecommons.org/licenses/by-nc-sa/4.0/") { Link("CC BY-NC-SA 4.0", destination: url) }
+            } footer: {
+                Text(verbatim: l("圖有裁切和縮小。不能商用，改過的要用同樣授權分享。非官方同人作品，和各家公司無關。其他角色和程式：MIT。", "The pictures were cropped and scaled. No commercial use; share changes under the same licence. An unofficial fan work, not linked to these companies. All other pets and the code: MIT."))
+            }
+        }
+        .navigationTitle(l("作者與授權", "Credits"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

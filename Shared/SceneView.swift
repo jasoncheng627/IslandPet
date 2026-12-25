@@ -92,11 +92,15 @@ struct PetStage: View {
         }
     }
 
+    /// People are taller than round pets, so they get a little more room.
+    private var figure: CGFloat { state.pet.picture == nil ? size : size * 1.18 }
+
     var body: some View {
         ZStack {
             Ellipse().fill(.black.opacity(0.18)).frame(width: size * 0.8, height: size * 0.1).offset(y: size * 0.45)
-            PetView(pet: state.pet, mood: state.mood, hat: state.hat)
-                .frame(width: size, height: size)
+            PetView(pet: state.pet, mood: state.mood, hat: state.hat, pose: state.pose)
+                .frame(width: figure, height: figure)
+                .frame(width: size, height: size, alignment: .bottom)
                 .scaleEffect(x: shape.x, y: shape.y, anchor: .bottom)
                 .rotationEffect(.degrees(shape.turn), anchor: .bottom)
                 .offset(y: shape.lift * size)

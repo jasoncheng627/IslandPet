@@ -14,6 +14,8 @@ struct PetView: View {
     var pet: Pet
     var mood: Mood
     var hat: Hat = .none
+    /// Only a picture has more than one happy face.
+    var pose: Pose = .idle
     /// Thicker lines and no feet, for the small slots of the island.
     var small = false
 
@@ -33,6 +35,7 @@ struct PetView: View {
         case .chick: Color(red: 0.98, green: 0.84, blue: 0.43)
         case .boba: Color(red: 0.86, green: 0.70, blue: 0.55)
         case .toast: Color(red: 0.98, green: 0.88, blue: 0.68)
+        case .claudia, .whale, .dragon, .imp: .white
         }
     }
 
@@ -51,10 +54,40 @@ struct PetView: View {
         case .onigiri: FaceSpot(eyeY: 53, eyeGap: 14, mouthY: 67, cheekY: 65, cheekGap: 27, top: 10)
         case .boba: FaceSpot(eyeY: 48, eyeGap: 13, mouthY: 62, cheekY: 59, cheekGap: 21, top: 20)
         case .toast: FaceSpot(eyeY: 52, eyeGap: 16, mouthY: 69, cheekY: 66, cheekGap: 23, top: 14)
+        case .claudia, .whale, .dragon, .imp: FaceSpot()
         }
     }
 
+    private func picture(_ start: String, _ side: CGFloat) -> String {
+        if small { return start + (mood == .happy ? "-face-happy" : mood == .jealous ? "-face-mad" : "-face-sulk") }
+        let face: String
+        switch (mood, pose) {
+        case (.sulking, _): face = "sulk"
+        case (.jealous, _): face = "mad"
+        case (_, .love): face = "love"
+        case (_, .snack), (_, .bite): face = "happy"
+        case (_, .squash), (_, .left), (_, .right): face = "wow"
+        case (_, .stretch): face = "happy"
+        default: face = "calm"
+        }
+        // the large ones are only in the app; an island's pictures must stay small
+        return "\(start)-\(face)" + (side > 80 ? "-large" : "")
+    }
+
     var body: some View {
+        if let start = pet.picture {
+            GeometryReader { box in
+                Image(picture(start, min(box.size.width, box.size.height))).resizable().scaledToFit().frame(width: box.size.width, height: box.size.height)
+            }
+            .aspectRatio(1, contentMode: .fit)
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: pet.rawValue))
+        } else {
+            drawn
+        }
+    }
+
+    private var drawn: some View {
         GeometryReader { box in
             let s = min(box.size.width, box.size.height) / 100
             ZStack {

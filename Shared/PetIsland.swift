@@ -82,10 +82,10 @@ enum PetIsland {
 
     /// An AI's app was opened: its own one, one it does not mind, or a rival.
     static func opened(_ ai: String) async throws {
-        if ai == Main.ai { try await visitMain() } else if !Main.calm.contains(ai) { try await leave(for: ai) }
+        if ai == Main.ai || ai == saved.pet.ownAI { try await visitMain(ai) } else if !Main.calm.contains(ai) { try await leave(for: ai) }
     }
 
-    private static func visitMain() async throws {
+    private static func visitMain(_ ai: String) async throws {
         endVisit()
         let first = Date.now.timeIntervalSince1970 - UserDefaults.standard.double(forKey: "mainAt") > 600
         UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: "mainAt")
@@ -94,7 +94,7 @@ enum PetIsland {
             $0.pose = .love
             $0.awaySince = nil
             if first { $0.hearts += 1 }
-            $0.line = PetLines.pick(Main.lines(Main.ai), for: $0)
+            $0.line = PetLines.pick(Main.lines(ai), for: $0)
         }
         Today.edit { $0.loyal = ($0.loyal ?? 0) + 1 }
         try? await Task.sleep(for: openTime)
