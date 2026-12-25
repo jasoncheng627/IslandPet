@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 
 /// The room of the opened island: a window with the weather, the dumpling on its mat, and the time away.

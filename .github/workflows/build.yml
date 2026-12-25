@@ -7,11 +7,7 @@ permissions:
 concurrency: { group: build, cancel-in-progress: true }
 jobs:
   ipa:
-    # Apple-silicon runners can be full for a while, so an Intel one stands in line too.
-    strategy:
-      fail-fast: false
-      matrix: { os: [macos-15, macos-15-intel] }
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-15-intel
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -31,4 +27,31 @@ jobs:
           ls Payload/IslandPet.app/PlugIns
           zip -qry IslandPet.ipa Payload
       - uses: actions/upload-artifact@v4
-        with: { name: "IslandPet-${{ matrix.os }}", path: IslandPet.ipa, retention-days: 14 }
+        with: { name: IslandPet, path: IslandPet.ipa, retention-days: 14 }
+  pictures:
+    needs: ipa
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project IslandPet.xcodeproj -scheme IslandPet -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO ARCHS=x86_64 build | tail -5
+      - name: Take pictures
+        run: |
+          id=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[67] Pro \(' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/IslandPet.app
+          mkdir pictures
+          xcrun simctl launch "$id" com.jasoncheng627.islandpet -demo
+          sleep 7; xcrun simctl io "$id" screenshot pictures/1-app.png
+          xcrun simctl launch "$id" com.apple.Preferences
+          sleep 4; xcrun simctl io "$id" screenshot pictures/2-compact.png
+          for i in 3 4 5 6 7 8 9; do sleep 1; xcrun simctl io "$id" screenshot "pictures/$i.png"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: pictures, retention-days: 7 }
