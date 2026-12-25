@@ -1,6 +1,6 @@
 # 社群角色圖的授權：CC BY-NC-SA 4.0
 
-`Shared/Community.xcassets` 和 `App/CommunityLarge.xcassets` 裡的圖不屬於本專案的 MIT 授權。它們來自 [CrossPet](https://github.com/lokicorvus/crosspet) 的 `characters/`，採用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。
+`Shared/Community.xcassets`、`App/CommunityLarge.xcassets` 裡的圖，以及 `docs/` 裡出現這些角色的畫面圖不屬於本專案的 MIT 授權。它們來自 [CrossPet](https://github.com/lokicorvus/crosspet) 的 `characters/`，採用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。
 
 | 在 App 裡 | 角色 | 設定來源 |
 | --- | --- | --- |
