@@ -1,0 +1,29 @@
+name: 編譯 IPA
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build without signing
+        run: |
+          set -o pipefail
+          xcodebuild -project IslandPet.xcodeproj -scheme IslandPet -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Pack
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/IslandPet.app Payload/
+          ls Payload/IslandPet.app/PlugIns
+          zip -qry IslandPet.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: IslandPet, path: IslandPet.ipa, retention-days: 14 }
