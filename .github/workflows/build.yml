@@ -8,7 +8,7 @@ concurrency: { group: build, cancel-in-progress: true }
 jobs:
   ipa:
     runs-on: macos-15-intel
-    timeout-minutes: 25
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - run: xcodebuild -version
@@ -47,24 +47,17 @@ jobs:
           json.dump({"name": "IslandPet", "identifier": "com.jasoncheng627.source", "iconURL": raw, "apps": [app], "news": []}, open("apps.json", "w"), ensure_ascii=False, indent=2)
           PY
           gh release upload latest IslandPet.ipa apps.json --clobber
-  pictures:
-    needs: ipa
-    runs-on: macos-15-intel
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - run: curl -sSfL -o "$RUNNER_TEMP/x.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip && unzip -q "$RUNNER_TEMP/x.zip" -d "$RUNNER_TEMP" && "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
       - name: Build for the simulator
         run: |
           set -o pipefail
           xcodebuild -project IslandPet.xcodeproj -scheme IslandPet -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath sim \
             CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES ARCHS=x86_64 build | tail -5
       - name: Take pictures
         run: |
           id=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 1[67] Pro \(' | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
-          xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/IslandPet.app
+          xcrun simctl install "$id" sim/Build/Products/Debug-iphonesimulator/IslandPet.app
           mkdir pictures
           xcrun simctl launch "$id" com.jasoncheng627.islandpet -gallery
           sleep 30; xcrun simctl io "$id" screenshot pictures/gallery.png
