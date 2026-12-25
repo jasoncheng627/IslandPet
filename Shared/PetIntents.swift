@@ -2,7 +2,7 @@ import AppIntents
 
 struct StartPetIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "把寵物放到靈動島"
-    static var description = IntentDescription("一次最多 8 小時，之後再放一次就好。")
+    static var description = IntentDescription("重新放上去，再待 8 小時。可以用捷徑自動化定時執行，不用打開 App。")
     @MainActor func perform() async throws -> some IntentResult {
         try await PetIsland.show()
         return .result()

@@ -32,12 +32,13 @@ https://github.com/jasoncheng627/IslandPet/releases/download/latest/apps.json
 
 ## 讓它自動吃醋
 
-iPhone 不讓 App 自己建立自動化，所以要在「捷徑」手動做兩個，App 裡也有教學：
+iPhone 不讓 App 自己建立自動化，所以要在「捷徑」手動做，App 裡也有教學：
 
 | 什麼時候 | 動作 |
 | --- | --- |
 | ChatGPT 已打開，立即執行 | 我打開別家 AI 了（想震動再加「震動裝置」） |
 | ChatGPT 已關閉，立即執行 | 我回來了 |
+| 每天 06:00、13:30、21:00，立即執行 | 把寵物放到靈動島（系統一次只給 8 小時，這樣就整天都在） |
 
 ## 自己改
 

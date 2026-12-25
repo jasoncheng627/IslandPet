@@ -6,7 +6,7 @@ import UserNotifications
 /// Keeps the one Live Activity: starts it, changes it, ends it. All of it runs in the app's own process.
 @MainActor
 enum PetIsland {
-    static let stateKey = "state", cityKey = "city", nagKey = "nag"
+    static let stateKey = "state", cityKey = "city", nagKey = "nag", startedKey = "startedAt"
 
     static var current: Activity<PetAttributes>? {
         Activity<PetAttributes>.activities.first { $0.activityState == .active || $0.activityState == .stale }
@@ -22,22 +22,27 @@ enum PetIsland {
     }
 
     /// Changes the state, on the island too. With `alert`, the island opens by itself for a moment.
-    static func change(alert: Bool = false, start: Bool = true, _ edit: (inout PetAttributes.ContentState) -> Void) async throws {
+    /// With `renewAfter`, an activity older than that makes room for a new one, which has its full 8 hours again.
+    static func change(alert: Bool = false, start: Bool = true, renewAfter: TimeInterval? = nil, _ edit: (inout PetAttributes.ContentState) -> Void) async throws {
         var state = saved
         edit(&state)
         saved = state
         let content = ActivityContent(state: state, staleDate: nil)
+        if let limit = renewAfter, current != nil, age > limit { await hide() }
         if let activity = current {
             let note = alert ? AlertConfiguration(title: LocalizedStringResource(stringLiteral: state.pet.rawValue), body: LocalizedStringResource(stringLiteral: state.line), sound: .default) : nil
             await activity.update(content, alertConfiguration: note)
         } else if start, ActivityAuthorizationInfo().areActivitiesEnabled {
             _ = try Activity.request(attributes: PetAttributes(), content: content, pushType: nil)
+            UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: startedKey)
         }
         if alert { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate) }
     }
 
+    private static var age: TimeInterval { Date.now.timeIntervalSince1970 - UserDefaults.standard.double(forKey: startedKey) }
+
     static func show() async throws {
-        try await change { _ in }
+        try await change(renewAfter: 60) { _ in }
         await refreshWeather()
     }
 
@@ -51,7 +56,7 @@ enum PetIsland {
 
     static func leave(for rival: String) async throws {
         endVisit()
-        try await change(alert: true) {
+        try await change(alert: true, renewAfter: 4 * 3600) {
             $0.mood = .jealous
             $0.rival = rival
             $0.awaySince = .now
@@ -64,7 +69,7 @@ enum PetIsland {
 
     static func comeBack() async throws {
         endVisit()
-        try await change {
+        try await change(renewAfter: 4 * 3600) {
             $0.awaySince = nil
             if $0.mood == .sulking {
                 $0.line = PetLines.pick(PetLines.stillAngry, pet: $0.pet, mood: .sulking, not: $0.line)

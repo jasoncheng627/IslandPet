@@ -57,7 +57,7 @@ struct HomeView: View {
             .frame(maxWidth: .infinity)
             Toggle("顯示在靈動島", isOn: Binding(get: { onIsland }, set: { on in run { if on { try await PetIsland.show() } else { await PetIsland.hide() } } }))
         } footer: {
-            Text("這個開關只管看不看得到，跟生不生氣沒關係。系統一次最多讓它待 8 小時。")
+            Text("這個開關只管看不看得到，跟生不生氣沒關係。系統一次最多讓它待 8 小時，想要整天都在，看下面的設定教學。")
         }
     }
 
@@ -145,6 +145,22 @@ struct SetupView: View {
                 Text("1. 再按 ＋ › App › ChatGPT")
                 Text("2. 改成「已關閉」，「立即執行」")
                 Text("3. 搜尋「我回來了」，加進去")
+            }
+            Section {
+                Text("1. 自動化 › ＋ › 特定時間 › 每天，「立即執行」")
+                Text("2. 搜尋「把寵物放到靈動島」，加進去")
+                Text("3. 做三個：06:00、13:30、21:00")
+            } header: {
+                Text("第三個：讓它整天都在")
+            } footer: {
+                Text("平常打開或離開 ChatGPT 的時候，它也會自己續時間。")
+            }
+            Section {
+                Text("點一下：打開 App")
+                Text("長按：展開，才看得到按鈕")
+                Text("展開後過一下會自己收起來，這是系統規定的。鎖定畫面上會一直是大的。")
+            } header: {
+                Text("靈動島怎麼用")
             }
             Section {
                 Button("打開捷徑") { if let url = URL(string: "shortcuts://") { openURL(url) } }
