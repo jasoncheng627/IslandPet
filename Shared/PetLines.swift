@@ -1,28 +1,95 @@
 import Foundation
 
+/// The other AIs that the pet can be jealous of.
+enum Rival {
+    static let names = ["ChatGPT", "Gemini", "豆包", "DeepSeek", "Grok", "Copilot", "Perplexity", "Kimi", "通義千問", "元寶", "文心一言", "Meta AI", "Poe", "Character.AI", "Le Chat", "別家 AI"]
+
+    static let lines: [String: [Phrase]] = [
+        "ChatGPT": [Phrase("又去找 GPT 了", "GPT again, huh"), Phrase("它名字還沒我好叫", "Its name is just letters"), Phrase("它會抱你嗎", "Does it hug you?")],
+        "Gemini": [Phrase("雙子座最花心了", "Geminis are fickle"), Phrase("它有兩張臉喔", "It has two faces"), Phrase("你去問星座啊", "Go ask the stars")],
+        "豆包": [Phrase("都是包，你選它？", "A bun, and you pick that one?"), Phrase("豆包有我飽滿嗎", "Is it as plump as me?"), Phrase("你就是嘴饞", "You're just hungry")],
+        "DeepSeek": [Phrase("它想那麼久，我早答完了", "It thinks so long"), Phrase("鯨魚有我可愛嗎", "Cuter than me? A whale?"), Phrase("深度是吧，好", "Deep, is it. Fine.")],
+        "Grok": [Phrase("它講話很衝喔", "That one is rude"), Phrase("你去火星好了", "Go live on Mars then")],
+        "Copilot": [Phrase("副駕駛是我的位子", "That's MY seat"), Phrase("它只會叫你更新", "It'll just say update")],
+        "Perplexity": [Phrase("你困惑，問我就好", "Perplexed? Ask me"), Phrase("它一直丟連結給你", "All links, no love")],
+        "Kimi": [Phrase("Kimi 是誰，說", "Who's Kimi. Talk."), Phrase("叫得很親熱嘛", "First-name basis, huh")],
+        "通義千問": [Phrase("一千個問題都問它", "A thousand questions, none for me"), Phrase("我只想你問我一個", "Just ask me one")],
+        "元寶": [Phrase("你就是愛錢", "You just love gold"), Phrase("我不值錢，但我真心", "I'm not gold, but I'm real")],
+        "文心一言": [Phrase("它一言，我一肚子氣", "One word, and I'm mad"), Phrase("我有心，不用文心", "I have a heart already")],
+        "Meta AI": [Phrase("你在滑還是在聊", "Scrolling or cheating?")],
+        "Poe": [Phrase("一次見好幾個？", "Several at once?!"), Phrase("你開後宮啊", "A whole harem, wow")],
+        "Character.AI": [Phrase("我才是你的角色", "I'm your character"), Phrase("演的有我真嗎", "It's only acting")],
+        "Le Chat": [Phrase("法國貓就比較香？", "Oh la la, a French cat"), Phrase("會說法文了不起", "So it speaks French")],
+    ]
+}
+
 enum PetLines {
     static let ownKey = "ownLines"
 
-    static let hello = ["嗨，我在這裡", "島上好擠，但我喜歡", "今天也罩著你", "我不會跑掉", "有事叫我"]
-    static let away = ["你又去找它了", "它有我可愛嗎", "我都聽到了喔", "好，我在數時間", "你去，我不難過（假的）", "它會叫你吃飯嗎", "我就靜靜看著你", "三分鐘，不能再多"]
-    static let back = ["還知道回來啊", "回來就好", "我剛剛才沒有在等你", "它不懂你，我懂", "先抱一下再說"]
-    static let stillAngry = ["哼，先哄我", "回來了不起啊", "我還沒氣完"]
-    static let comforted = ["好啦，原諒你", "再哄一次也可以", "這還差不多", "我沒有很好哄喔", "下不為例"]
-    static let ignored = ["……", "好，我記住了", "我去角落待著", "你會後悔的", "沒關係，我習慣了"]
-    static let fed = ["好吃！再一口", "我沒有胖，是蓬", "你也要記得吃飯", "嗝", "這口算宵夜"]
-    static let poked = ["幹嘛啦", "會癢！", "再戳要收費了", "你很閒喔", "去喝水，不要戳我"]
-
-    static let special: [Pet: [Mood: [String]]] = [
-        .bun: [.jealous: ["我的皮都氣鼓了", "再不回來我要涼了"], .happy: ["熱騰騰，剛出爐", "湯汁都甜了"]],
-        .bear: [.jealous: ["我要冬眠給你看", "蜂蜜不分你了"], .happy: ["來，靠著我", "熊熊覺得不錯"]],
-        .cat: [.jealous: ["我把你杯子推下去了", "今晚不讓你摸"], .happy: ["准你摸三下", "呼嚕呼嚕"]],
-        .half: [.jealous: ["一半生氣，一半更氣", "我的左臉不想理你"], .happy: ["兩邊都喜歡你", "右臉在笑，你看"]],
+    static let hello = [
+        Phrase("嗨，我在這裡", "Hi, I'm here"), Phrase("島上好擠，但我喜歡", "Tiny island. I like it"), Phrase("今天也罩著你", "Got your back today"),
+        Phrase("我不會跑掉", "Not going anywhere"), Phrase("有事叫我", "Call me anytime"), Phrase("我把位子坐熱了", "Warmed up my seat"),
+    ]
+    static let away = [
+        Phrase("你又去找它了", "There you go again"), Phrase("它有我可愛嗎", "Is it cuter than me?"), Phrase("我都聽到了喔", "I can hear you"),
+        Phrase("好，我在數時間", "Fine. I'm counting"), Phrase("你去，我不難過（假的）", "Go. I'm fine (I'm not)"), Phrase("它會叫你吃飯嗎", "Does it feed you?"),
+        Phrase("我就靜靜看著你", "I'm just watching"), Phrase("三分鐘，不能再多", "Three minutes. Max."), Phrase("你對它也這樣笑？", "You smile at it too?"),
+        Phrase("我是不是做錯什麼", "Did I do something?"), Phrase("沒事，我很大方", "It's ok, I'm generous"), Phrase("才怪", "I lied"),
+        Phrase("它記得你生日嗎", "Does it know your birthday?"), Phrase("早點回來", "Come back soon"), Phrase("門我先不鎖", "I'll leave the door open"),
+        Phrase("晚餐你自己吃", "Dinner's on your own"), Phrase("我去查它戶口", "Running a check on it"), Phrase("說好只問一題的", "You said one question"),
+        Phrase("你開心就好", "As long as you're happy"), Phrase("我把棉被全捲走了", "I took the whole blanket"), Phrase("它有這座島嗎", "Does it have an island?"),
+    ]
+    static let back = [
+        Phrase("還知道回來啊", "Oh, you're back"), Phrase("回來就好", "Glad you're back"), Phrase("我剛剛才沒有在等你", "I wasn't waiting"),
+        Phrase("它不懂你，我懂", "I get you. It doesn't"), Phrase("先抱一下再說", "Hug first, talk later"), Phrase("聞起來有別家的味道", "You smell like another AI"),
+        Phrase("好，今天到此為止", "Ok, enough for today"), Phrase("外面沒有我好吧", "Told you I'm better"), Phrase("鞋子脫了再進來", "Shoes off, please"),
+    ]
+    static let stillAngry = [
+        Phrase("哼，先哄我", "Hmph. Cheer me up"), Phrase("回來了不起啊", "So what, you're back"), Phrase("我還沒氣完", "Not done being mad"), Phrase("說三次對不起", "Say sorry. Three times"),
+    ]
+    static let comforted = [
+        Phrase("好啦，原諒你", "Ok, forgiven"), Phrase("再哄一次也可以", "One more time?"), Phrase("這還差不多", "That's better"), Phrase("我沒有很好哄喔", "I'm not THAT easy"),
+        Phrase("下不為例", "Last time, ok?"), Phrase("嘴巴很甜嘛", "Sweet talker"), Phrase("我剛剛氣什麼來著", "Why was I mad again?"),
+    ]
+    static let ignored = [
+        Phrase("……", "…"), Phrase("好，我記住了", "Noted."), Phrase("我去角落待著", "I'll be in the corner"), Phrase("你會後悔的", "You'll regret this"),
+        Phrase("沒關係，我習慣了", "It's fine. I'm used to it"), Phrase("今晚睡沙發", "Couch for you tonight"),
+    ]
+    static let fed = [
+        Phrase("好吃！再一口", "Yum! One more"), Phrase("我沒有胖，是蓬", "Not fat. Fluffy."), Phrase("你也要記得吃飯", "You eat too, ok?"), Phrase("嗝", "Burp"),
+        Phrase("這口算宵夜", "Midnight snack!"), Phrase("分你一半", "Want half?"), Phrase("明天再減肥", "Diet starts tomorrow"),
+    ]
+    static let poked = [
+        Phrase("幹嘛啦", "What?!"), Phrase("會癢！", "That tickles!"), Phrase("再戳要收費了", "Next poke costs money"), Phrase("你很閒喔", "Bored, are we"),
+        Phrase("去喝水，不要戳我", "Go drink water"), Phrase("軟吧", "Squishy, right?"), Phrase("右邊一點", "A bit to the right"),
     ]
 
-    static func pick(_ list: [String], pet: Pet, mood: Mood, not last: String) -> String {
+    static let special: [Pet: [Mood: [Phrase]]] = [
+        .bun: [.jealous: [Phrase("我的皮都氣鼓了", "I'm puffed with rage"), Phrase("再不回來我要涼了", "I'm getting cold")], .happy: [Phrase("熱騰騰，剛出爐", "Fresh and steaming")]],
+        .bear: [.jealous: [Phrase("我要冬眠給你看", "I'll hibernate on you"), Phrase("蜂蜜不分你了", "No honey for you")], .happy: [Phrase("來，靠著我", "Lean on me")]],
+        .cat: [.jealous: [Phrase("我把你杯子推下去了", "I pushed your cup off"), Phrase("今晚不讓你摸", "No pets tonight")], .happy: [Phrase("准你摸三下", "Three pets allowed")]],
+        .half: [.jealous: [Phrase("一半生氣，一半更氣", "Half mad, half madder")], .happy: [Phrase("兩邊都喜歡你", "Both sides like you")]],
+        .rabbit: [.jealous: [Phrase("我耳朵都垂了", "My ears are drooping")], .happy: [Phrase("蹦一下給你看", "Watch me hop")]],
+        .panda: [.jealous: [Phrase("黑眼圈是等你等的", "These circles? From waiting")], .happy: [Phrase("今天也躺平", "Lying flat today")]],
+        .frog: [.jealous: [Phrase("孤寡孤寡", "Alone. Ribbit. Alone.")], .happy: [Phrase("呱，心情好", "Ribbit. Good day")]],
+        .penguin: [.jealous: [Phrase("我心比南極冷", "Colder than Antarctica")], .happy: [Phrase("走路搖，心不搖", "Wobbly walk, steady heart")]],
+        .chick: [.jealous: [Phrase("嘰嘰嘰嘰嘰！", "Cheep cheep CHEEP!")], .happy: [Phrase("嘰", "Cheep")]],
+        .ghost: [.jealous: [Phrase("我飄去它家看看", "Floating over to check")], .happy: [Phrase("嚇到沒？沒有喔", "Boo? No?")]],
+        .onigiri: [.jealous: [Phrase("我氣到海苔都軟了", "My seaweed went limp")], .happy: [Phrase("包什麼料，你猜", "Guess my filling")]],
+        .boba: [.jealous: [Phrase("去冰，跟你的心一樣", "Iced, like your heart")], .happy: [Phrase("全糖的喜歡你", "Full-sugar love")]],
+        .toast: [.jealous: [Phrase("我氣到焦了", "I'm burnt")], .happy: [Phrase("今天烤得剛剛好", "Perfectly toasted")]],
+    ]
+
+    static func pick(_ list: [Phrase], for state: PetAttributes.ContentState, extra: Mood? = nil, rival: String? = nil) -> String {
         var all = list
-        if mood != .sulking { all += special[pet]?[mood] ?? [] }
-        if mood == .jealous { all += UserDefaults.standard.stringArray(forKey: ownKey) ?? [] }
-        return all.filter { $0 != last }.randomElement() ?? list[0]
+        if let extra { all += special[state.pet]?[extra] ?? [] }
+        if let rival {
+            // twice, so that the words on this one AI come up often enough
+            let about = Rival.lines[rival] ?? []
+            all += about + about + about
+            all += (UserDefaults.standard.stringArray(forKey: ownKey) ?? []).flatMap { [Phrase($0, $0), Phrase($0, $0)] }
+        }
+        let texts = all.map { state.lang($0) }
+        return texts.filter { $0 != state.line }.randomElement() ?? texts[0]
     }
 }

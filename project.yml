@@ -1,12 +1,13 @@
 name: IslandPet
 options:
   bundleIdPrefix: com.jasoncheng627
+  developmentLanguage: zh-Hant
   deploymentTarget: { iOS: "17.0" }
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.3"
-    CURRENT_PROJECT_VERSION: "4"
+    MARKETING_VERSION: "0.4"
+    CURRENT_PROJECT_VERSION: "5"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   IslandPet:
@@ -24,6 +25,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: zh-Hant
+        CFBundleLocalizations: [zh-Hant, zh-Hans, en]
         NSSupportsLiveActivities: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

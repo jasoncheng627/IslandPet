@@ -1,30 +1,34 @@
 import AppIntents
 import SwiftUI
 
-/// The room of the opened island: a window with the weather, the dumpling on its mat, and the time away.
+/// The opened island: a small stage with the pet, the weather on the left, its words on the right, and two buttons.
 struct SceneView: View {
     var state: PetAttributes.ContentState
 
     private let clay = Color(red: 0.77, green: 0.42, blue: 0.30)
+    private var l: Lang { state.lang }
 
     var body: some View {
-        VStack(spacing: 8) {
-            HStack(alignment: .bottom, spacing: 6) {
-                window.frame(width: 82)
-                VStack(spacing: 0) {
-                    PetView(pet: state.pet, mood: state.mood).frame(width: 64, height: 64)
-                    Ellipse().fill(Color(red: 0.89, green: 0.62, blue: 0.62)).frame(width: 78, height: 6)
+        VStack(spacing: 7) {
+            ZStack {
+                BackdropView(place: state.backdrop.place(sky: state.sky, night: state.night))
+                PetStage(state: state, size: 66).offset(x: -10, y: 2)
+                HStack(alignment: .top) {
+                    weather
+                    Spacer(minLength: 0)
+                    words
                 }
-                .frame(maxWidth: .infinity)
-                side.frame(width: 104)
+                .padding(6)
             }
+            .frame(height: 74)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             HStack(spacing: 8) {
                 if state.mood == .happy {
-                    Button(intent: FeedIntent()) { label("餵一口") }.background(clay, in: Capsule())
-                    Button(intent: PokeIntent()) { label("戳一下") }.background(Color(white: 0.24), in: Capsule())
+                    Button(intent: FeedIntent()) { label(l("餵一口", "Feed")) }.background(clay, in: Capsule())
+                    Button(intent: PokeIntent()) { label(l("戳一下", "Poke")) }.background(Color(white: 0.24), in: Capsule())
                 } else {
-                    Button(intent: ComfortIntent()) { label("哄哄他") }.background(clay, in: Capsule())
-                    Button(intent: IgnoreIntent()) { label("不管他") }.background(Color(white: 0.24), in: Capsule())
+                    Button(intent: ComfortIntent()) { label(l("哄哄他", "Cheer up")) }.background(clay, in: Capsule())
+                    Button(intent: IgnoreIntent()) { label(l("不管他", "Ignore")) }.background(Color(white: 0.24), in: Capsule())
                 }
             }
             .buttonStyle(.plain)
@@ -33,43 +37,82 @@ struct SceneView: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(.system(size: 15, weight: .bold)).frame(maxWidth: .infinity).frame(height: 34).contentShape(Capsule())
+        Text(verbatim: text).font(.system(size: 15, weight: .bold)).frame(maxWidth: .infinity).frame(height: 33).contentShape(Capsule())
     }
 
-    private var window: some View {
-        VStack(spacing: 4) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 3).fill(state.night ? Color(red: 0.14, green: 0.18, blue: 0.32) : Color(red: 0.56, green: 0.75, blue: 0.88))
-                Image(systemName: icon).font(.system(size: 17)).foregroundStyle(state.night ? Color(red: 0.98, green: 0.90, blue: 0.62) : .white)
-                Rectangle().fill(Color(red: 0.55, green: 0.36, blue: 0.23)).frame(width: 2)
-                RoundedRectangle(cornerRadius: 3).stroke(Color(red: 0.55, green: 0.36, blue: 0.23), lineWidth: 3)
+    @ViewBuilder private var weather: some View {
+        if !state.temperature.isEmpty {
+            HStack(spacing: 3) {
+                Image(systemName: state.sky.icon(night: state.night)).font(.system(size: 10))
+                Text(verbatim: "\(state.city) \(state.temperature)").font(.system(size: 11, weight: .bold)).lineLimit(1)
             }
-            .frame(width: 52, height: 40)
-            Text(state.weather.isEmpty ? state.city : "\(state.city) \(state.weather)")
-                .font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            .padding(.horizontal, 7).padding(.vertical, 3)
+            .background(.black.opacity(0.45), in: Capsule())
+            .frame(maxWidth: 118, alignment: .leading)
         }
     }
 
-    private var icon: String {
-        if state.weather.contains("雷") { return "cloud.bolt.fill" }
-        if state.weather.contains("雨") { return "cloud.rain.fill" }
-        if state.weather.contains("雪") { return "snowflake" }
-        if state.weather.contains("陰") || state.weather.contains("霧") { return "cloud.fill" }
-        return state.night ? "moon.fill" : "sun.max.fill"
-    }
-
-    private var side: some View {
-        VStack(alignment: .trailing, spacing: 3) {
-            Text(state.line).font(.system(size: 13, weight: .bold)).multilineTextAlignment(.trailing).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: state.line).font(.system(size: 12, weight: .bold)).lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
             if let since = state.awaySince {
-                Text("在 \(state.rival)").font(.system(size: 11)).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
-                AwayTimer(since: since).font(.system(size: 15, weight: .heavy))
+                HStack(spacing: 4) {
+                    Text(verbatim: state.rival).font(.system(size: 10)).lineLimit(1).opacity(0.8)
+                    AwayTimer(since: since).font(.system(size: 13, weight: .heavy))
+                }
             } else {
-                Label("\(state.hearts)", systemImage: "heart.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.52))
-                Text(Bond.name(state.hearts)).font(.system(size: 11)).foregroundStyle(.white.opacity(0.7))
+                HStack(spacing: 3) {
+                    Image(systemName: "heart.fill").font(.system(size: 10)).foregroundStyle(Color(red: 1.00, green: 0.55, blue: 0.52))
+                    Text(verbatim: "\(state.hearts)").font(.system(size: 12, weight: .heavy)).contentTransition(.numericText())
+                    Text(verbatim: Bond.name(state.hearts, l)).font(.system(size: 10)).lineLimit(1).opacity(0.8)
+                }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.horizontal, 8).padding(.vertical, 5)
+        .frame(width: 112, alignment: .leading)
+        .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+    }
+}
+
+/// The pet with what happens around it in one pose.
+struct PetStage: View {
+    var state: PetAttributes.ContentState
+    var size: CGFloat
+
+    private var shape: (x: CGFloat, y: CGFloat, turn: Double, lift: CGFloat) {
+        switch state.pose {
+        case .idle, .snack: (1, 1, 0, 0)
+        case .bite: (1.05, 0.95, 0, 0)
+        case .squash: (1.16, 0.80, 0, 0)
+        case .stretch: (0.90, 1.14, 0, -0.06)
+        case .left: (1, 1, -12, 0)
+        case .right: (1, 1, 12, 0)
+        case .love: (1.06, 1.06, 0, -0.08)
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            Ellipse().fill(.black.opacity(0.18)).frame(width: size * 0.8, height: size * 0.1).offset(y: size * 0.45)
+            PetView(pet: state.pet, mood: state.mood, hat: state.hat)
+                .frame(width: size, height: size)
+                .scaleEffect(x: shape.x, y: shape.y, anchor: .bottom)
+                .rotationEffect(.degrees(shape.turn), anchor: .bottom)
+                .offset(y: shape.lift * size)
+            if state.pose == .snack || state.pose == .bite {
+                Text(verbatim: state.snack).font(.system(size: size * (state.pose == .bite ? 0.22 : 0.34)))
+                    .offset(x: size * (state.pose == .bite ? 0.12 : 0.62), y: size * (state.pose == .bite ? 0.22 : -0.08))
+                    .transition(.scale.combined(with: .opacity))
+            }
+            if state.pose == .love {
+                ForEach([-0.48, 0.02, 0.50], id: \.self) { x in
+                    Image(systemName: "heart.fill").font(.system(size: size * (x == 0.02 ? 0.20 : 0.15))).foregroundStyle(Color(red: 0.93, green: 0.36, blue: 0.40))
+                        .offset(x: size * x, y: size * (x == 0.02 ? -0.60 : -0.36))
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+        }
+        .animation(.spring(duration: 0.28, bounce: 0.45), value: state.pose)
     }
 }
 
@@ -78,6 +121,6 @@ struct AwayTimer: View {
     var since: Date
     var body: some View {
         Text(timerInterval: since...since.addingTimeInterval(PetAttributes.longestVisit), countsDown: false)
-            .monospacedDigit().multilineTextAlignment(.trailing).foregroundStyle(Color(red: 0.98, green: 0.78, blue: 0.40))
+            .monospacedDigit().foregroundStyle(Color(red: 0.98, green: 0.78, blue: 0.40))
     }
 }
