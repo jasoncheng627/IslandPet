@@ -17,6 +17,7 @@ enum PetIsland {
     static var saved: PetAttributes.ContentState {
         get {
             var state = PetAttributes.ContentState()
+            state.line = Lang.chosen(PetLines.hello[0])
             if let data = UserDefaults.standard.data(forKey: stateKey), let old = try? JSONDecoder().decode(PetAttributes.ContentState.self, from: data) { state = old }
             state.lang = Lang.chosen
             return state

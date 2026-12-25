@@ -50,7 +50,7 @@ struct PetView: View {
         case .ghost: FaceSpot(eyeY: 44, eyeGap: 14, mouthY: 62, cheekY: 57, cheekGap: 25, top: 9)
         case .onigiri: FaceSpot(eyeY: 53, eyeGap: 14, mouthY: 67, cheekY: 65, cheekGap: 27, top: 10)
         case .boba: FaceSpot(eyeY: 48, eyeGap: 13, mouthY: 62, cheekY: 59, cheekGap: 21, top: 20)
-        case .toast: FaceSpot(eyeY: 52, eyeGap: 16, mouthY: 69, cheekY: 65, cheekGap: 26, top: 14)
+        case .toast: FaceSpot(eyeY: 52, eyeGap: 16, mouthY: 69, cheekY: 66, cheekGap: 23, top: 14)
         }
     }
 

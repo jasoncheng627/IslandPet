@@ -29,9 +29,9 @@ struct GalleryView: View {
         VStack(spacing: 6) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: 4) {
                 ForEach(Pet.allCases) { PetView(pet: $0, mood: .happy).frame(height: 62) }
-                ForEach(Pet.allCases) { PetView(pet: $0, mood: .jealous).frame(height: 62) }
+                ForEach(Pet.allCases.map { "j" + $0.rawValue }, id: \.self) { PetView(pet: Pet(rawValue: String($0.dropFirst())) ?? .bun, mood: .jealous).frame(height: 62) }
                 ForEach(Hat.allCases) { PetView(pet: .bun, mood: .happy, hat: $0).frame(height: 62) }
-                ForEach([Pet.rabbit, .frog, .ghost, .penguin]) { PetView(pet: $0, mood: .sulking, hat: .santa).frame(height: 62) }
+                ForEach(0..<4, id: \.self) { PetView(pet: [Pet.rabbit, .frog, .ghost, .toast][$0], mood: .sulking, hat: .santa).frame(height: 62) }
             }
             HStack(spacing: 8) { ForEach(Pet.allCases) { PetView(pet: $0, mood: .happy, small: true).frame(width: 20) } }.padding(8).background(.black, in: Capsule())
             HStack(spacing: 30) {

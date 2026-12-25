@@ -93,7 +93,7 @@ struct HomeView: View {
     }
 
     private func strip<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 10) { content() }.padding(.vertical, 2) }
+        ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 10) { content() }.padding(2) }
     }
 
     private func choice<Picture: View>(_ name: String, on: Bool, @ViewBuilder picture: () -> Picture, action: @escaping () -> Void) -> some View {

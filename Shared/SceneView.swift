@@ -12,13 +12,14 @@ struct SceneView: View {
         VStack(spacing: 7) {
             ZStack {
                 BackdropView(place: state.backdrop.place(sky: state.sky, night: state.night))
-                PetStage(state: state, size: 66).offset(x: -10, y: 2)
+                PetStage(state: state, size: 53).offset(x: -10, y: 9)
                 HStack(alignment: .top) {
                     weather
                     Spacer(minLength: 0)
                     words
                 }
                 .padding(6)
+                .frame(maxHeight: .infinity, alignment: .top)
             }
             .frame(height: 74)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -47,7 +48,7 @@ struct SceneView: View {
                 Text(verbatim: "\(state.city) \(state.temperature)").font(.system(size: 11, weight: .bold)).lineLimit(1)
             }
             .padding(.horizontal, 7).padding(.vertical, 3)
-            .background(.black.opacity(0.45), in: Capsule())
+            .background(.black.opacity(0.6), in: Capsule())
             .frame(maxWidth: 118, alignment: .leading)
         }
     }
@@ -70,7 +71,7 @@ struct SceneView: View {
         }
         .padding(.horizontal, 8).padding(.vertical, 5)
         .frame(width: 112, alignment: .leading)
-        .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .background(.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
     }
 }
 
@@ -107,7 +108,7 @@ struct PetStage: View {
             if state.pose == .love {
                 ForEach([-0.48, 0.02, 0.50], id: \.self) { x in
                     Image(systemName: "heart.fill").font(.system(size: size * (x == 0.02 ? 0.20 : 0.15))).foregroundStyle(Color(red: 0.93, green: 0.36, blue: 0.40))
-                        .offset(x: size * x, y: size * (x == 0.02 ? -0.60 : -0.36))
+                        .offset(x: size * x, y: size * (x == 0.02 ? -0.62 : -0.36))
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
