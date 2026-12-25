@@ -29,29 +29,32 @@ enum PetIsland {
 
     /// Changes the state, on the island too. With `alert`, the island opens by itself for a moment.
     /// With `renewAfter`, an activity older than that makes room for a new one, which has its full 8 hours again.
-    static func change(alert: Bool = false, start: Bool = true, renewAfter: TimeInterval? = nil, _ edit: (inout PetAttributes.ContentState) -> Void) async throws {
+    static func change(alert: Bool = false, cry: Voice.Cry? = nil, start: Bool = true, renewAfter: TimeInterval? = nil, _ edit: (inout PetAttributes.ContentState) -> Void) async throws {
         var state = saved
         edit(&state)
         saved = state
         NotificationCenter.default.post(name: .petChanged, object: nil)
         let content = ActivityContent(state: state, staleDate: nil)
+        if let cry, Voice.inFront { Voice.play(cry, state.pet) }
+        // away from the app only an alert can make a sound
+        let ring = alert || (cry != nil && Voice.on && !Voice.inFront)
         if let limit = renewAfter, current != nil, age > limit { await hide() }
         if let activity = current {
-            await activity.update(content, alertConfiguration: alert ? note(state) : nil)
+            await activity.update(content, alertConfiguration: ring ? note(state, cry) : nil)
         } else if start, ActivityAuthorizationInfo().areActivitiesEnabled {
             let activity = try Activity.request(attributes: PetAttributes(), content: content, pushType: nil)
             UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: startedKey)
             if alert {
                 // a new one opens only with an alert of its own
                 try? await Task.sleep(for: .seconds(0.6))
-                await activity.update(content, alertConfiguration: note(state))
+                await activity.update(content, alertConfiguration: note(state, cry))
             }
         }
         if alert { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate) }
     }
 
-    private static func note(_ state: PetAttributes.ContentState) -> AlertConfiguration {
-        AlertConfiguration(title: LocalizedStringResource(stringLiteral: state.pet.name(state.lang)), body: LocalizedStringResource(stringLiteral: state.line), sound: .default)
+    private static func note(_ state: PetAttributes.ContentState, _ cry: Voice.Cry?) -> AlertConfiguration {
+        AlertConfiguration(title: LocalizedStringResource(stringLiteral: state.pet.name(state.lang)), body: LocalizedStringResource(stringLiteral: state.line), sound: Voice.inFront ? .named("silent.caf") : Voice.alert(cry, state.pet))
     }
 
     /// An update right after an alert can close the opened island, so what follows waits.
@@ -89,7 +92,7 @@ enum PetIsland {
         endVisit()
         let first = Date.now.timeIntervalSince1970 - UserDefaults.standard.double(forKey: "mainAt") > 600
         UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: "mainAt")
-        try await change(alert: true, renewAfter: 4 * 3600) {
+        try await change(alert: true, cry: .happy, renewAfter: 4 * 3600) {
             $0.mood = .happy
             $0.pose = .love
             $0.awaySince = nil
@@ -106,7 +109,7 @@ enum PetIsland {
         // straight from one AI to the next: the "closed" of the first can come after the "opened" of the second
         if saved.awaySince != nil { UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: "switchedAt") }
         endVisit()
-        try await change(alert: true, renewAfter: 4 * 3600) {
+        try await change(alert: true, cry: .mad, renewAfter: 4 * 3600) {
             $0.mood = .jealous
             $0.pose = .idle
             $0.rival = rival
@@ -175,22 +178,24 @@ enum PetIsland {
     }
 
     static func ignore() async throws {
-        try await change {
+        try await change(cry: .mad) {
             $0.mood = .sulking
             $0.pose = .squash
             $0.line = PetLines.pick(PetLines.ignored, for: $0)
         }
+        Voice.say(saved.line, saved.pet, saved.lang)
         await play([(.squash, 0.6)])
     }
 
     private static func give(_ lines: [Phrase], hearts: Int, pose: Pose) async throws {
-        try await change {
+        try await change(cry: pose == .love ? .love : .poke) {
             $0.mood = .happy
             $0.pose = pose
             $0.awaySince = nil
             $0.hearts += hearts
             $0.line = PetLines.pick(lines, for: $0)
         }
+        Voice.say(saved.line, saved.pet, saved.lang)
     }
 
     // MARK: Reminders while away

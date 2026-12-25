@@ -8,6 +8,8 @@ struct HomeView: View {
     @AppStorage(Main.key) private var mainAI = "Claude"
     @AppStorage(Main.doneKey) private var picked = false
     @State private var picking = false
+    @AppStorage(Voice.key) private var sounds = true
+    @AppStorage(Voice.speakKey) private var speaks = false
     @State private var state = PetIsland.saved
     @State private var today = Today.now
     @State private var onIsland = false
@@ -37,7 +39,7 @@ struct HomeView: View {
         .sheet(isPresented: $picking, onDismiss: { picked = true; reload() }) { MainPicker(l: l, pet: state.pet) }
         .task { reload(); if !picked { picking = true } }
         .onReceive(NotificationCenter.default.publisher(for: .petChanged)) { _ in withAnimation { state = PetIsland.saved } }
-        .onChange(of: phase) { if phase == .active { reload() } }
+        .onChange(of: phase, initial: true) { Voice.inFront = phase == .active; if phase == .active { reload() } }
         .onChange(of: fahrenheit) { run { await PetIsland.refreshWeather() } }
         .onChange(of: nag) { if nag { askForNotifications() } }
     }
@@ -95,7 +97,7 @@ struct HomeView: View {
         Section(l("打扮", "Looks")) {
             strip {
                 ForEach(Pet.allCases.filter { $0.picture != nil } + Pet.allCases.filter { $0.picture == nil }) { item in
-                    choice(item.name(l), on: state.pet == item) { PetView(pet: item, mood: .happy).frame(width: 54, height: 54) } action: { edit { $0.pet = item } }
+                    choice(item.name(l), on: state.pet == item) { PetView(pet: item, mood: .happy).frame(width: 54, height: 54) } action: { edit { $0.pet = item }; Voice.play(.happy, item) }
                 }
             }
             if state.pet.picture == nil {
@@ -160,11 +162,13 @@ struct HomeView: View {
             Picker(l("語言", "Language"), selection: Binding(get: { state.lang }, set: { setLanguage($0) })) {
                 ForEach(Lang.allCases) { Text(verbatim: $0.name).tag($0) }
             }
+            Toggle(l("音效", "Sounds"), isOn: $sounds)
+            Toggle(l("在 App 裡把台詞唸出來", "Read its lines aloud in the app"), isOn: $speaks)
             Toggle(l("待太久就通知催我", "Nag me when I stay too long"), isOn: $nag)
         } header: {
             Text(verbatim: l("設定", "Settings"))
         } footer: {
-            Text(verbatim: l("在別家待到 5、15、30 分鐘時各通知一次。", "After 5, 15 and 30 minutes with another AI."))
+            Text(verbatim: l("靜音時不會出聲。在別家待到 5、15、30 分鐘時各通知一次。", "No sounds in silent mode. After 5, 15 and 30 minutes with another AI."))
         }
     }
 
