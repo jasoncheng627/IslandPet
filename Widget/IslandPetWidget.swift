@@ -20,7 +20,7 @@ struct PetLiveActivity: Widget {
                     SceneView(state: context.state).padding(.horizontal, 4)
                 }
             } compactLeading: {
-                BunView(mood: context.state.mood, small: true).frame(width: 25, height: 25)
+                PetView(pet: context.state.pet, mood: context.state.mood, small: true).frame(width: 25, height: 25)
             } compactTrailing: {
                 if let since = context.state.awaySince {
                     AwayTimer(since: since).font(.system(size: 13, weight: .bold)).frame(width: 44)
@@ -32,7 +32,7 @@ struct PetLiveActivity: Widget {
                     .foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.52))
                 }
             } minimal: {
-                BunView(mood: context.state.mood, small: true).frame(width: 23, height: 23)
+                PetView(pet: context.state.pet, mood: context.state.mood, small: true).frame(width: 23, height: 23)
             }
             .keylineTint(Color(red: 0.77, green: 0.42, blue: 0.30))
         }

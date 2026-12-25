@@ -1,8 +1,49 @@
-# 小籠包上島（IslandPet）
+# 小籠包上島 IslandPet
 
-自己用的 iPhone App：一顆小籠包住在靈動島上。打開別家 AI 它會吃醋、開始計時，可以「哄哄他」或「不管他」。
+住在 iPhone 靈動島上的小寵物。你一打開別家 AI，它就吃醋、開始計時。
 
-- 每次 push 到 `main`，GitHub Actions 會編出沒簽名的 `IslandPet.ipa`（在 Actions › 最新一次 › Artifacts）。
-- 在 Windows 用 Sideloadly 裝到 iPhone。免費 Apple ID 每 7 天要重簽一次。
-- iOS 17 以上；靈動島要 iPhone 14 Pro 以上，其他機型只會出現在鎖定畫面。
-- 天氣來自 Open-Meteo，不用金鑰。App 裡沒有帳號、持股或個人資料。
+- 四個角色：小籠包、胖熊、胖貓、半半
+- 吃醋時可以「哄哄他」或「不管他」，平常可以「餵一口」「戳一下」，心夠多關係會升級
+- 今天去了別家幾次、待了多久
+- 待太久會震動催你（可以關）
+- 自己寫吃醋的話；窗外是台北或墨爾本的天氣
+- 沒有帳號、沒有追蹤，紀錄只留在手機。天氣來自 [Open-Meteo](https://open-meteo.com)
+
+需要 iOS 17 以上。靈動島要 iPhone 14 Pro 以上，其他機型會顯示在鎖定畫面。
+
+## 安裝（不用 Mac，不用越獄）
+
+還沒上架 App Store，所以要自己簽名安裝。免費 Apple ID 同時只能裝 3 個，每 7 天要刷新一次。
+
+**A. 已經有 AltStore 或 SideStore**
+
+在「來源」加入這個網址，之後點一下就能裝、能更新：
+
+```
+https://github.com/jasoncheng627/IslandPet/releases/download/latest/apps.json
+```
+
+**B. 用 Windows 或 Mac**
+
+1. 下載 [IslandPet.ipa](https://github.com/jasoncheng627/IslandPet/releases/download/latest/IslandPet.ipa)
+2. 安裝 [Sideloadly](https://sideloadly.io)，iPhone 接上電腦
+3. 把 .ipa 拖進去，填 Apple ID，按 Start（建議用另外申請的 Apple ID）
+4. iPhone：設定 › 一般 › VPN 與裝置管理 › 信任；再到 隱私權與安全性 打開「開發者模式」
+
+## 讓它自動吃醋
+
+iPhone 不讓 App 自己建立自動化，所以要在「捷徑」手動做兩個，App 裡也有教學：
+
+| 什麼時候 | 動作 |
+| --- | --- |
+| ChatGPT 已打開，立即執行 | 我打開別家 AI 了（想震動再加「震動裝置」） |
+| ChatGPT 已關閉，立即執行 | 我回來了 |
+
+## 自己改
+
+改完 push 到 `main`，GitHub Actions 會用雲端 Mac 編出沒簽名的 .ipa，放到 Releases。Fork 之後請把 `project.yml` 裡的 bundle id 換成自己的。
+
+- 台詞：`Shared/PetLines.swift`
+- 角色：`Shared/PetView.swift`
+
+MIT 授權。

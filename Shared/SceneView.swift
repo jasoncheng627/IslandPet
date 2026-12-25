@@ -12,15 +12,20 @@ struct SceneView: View {
             HStack(alignment: .bottom, spacing: 6) {
                 window.frame(width: 82)
                 VStack(spacing: 0) {
-                    BunView(mood: state.mood).frame(width: 62, height: 62)
+                    PetView(pet: state.pet, mood: state.mood).frame(width: 64, height: 64)
                     Ellipse().fill(Color(red: 0.89, green: 0.62, blue: 0.62)).frame(width: 78, height: 6)
                 }
                 .frame(maxWidth: .infinity)
                 side.frame(width: 96)
             }
             HStack(spacing: 8) {
-                Button(intent: ComfortIntent()) { label("哄哄他") }.background(clay, in: Capsule())
-                Button(intent: IgnoreIntent()) { label("不管他") }.background(Color(white: 0.24), in: Capsule())
+                if state.mood == .happy {
+                    Button(intent: FeedIntent()) { label("餵一口") }.background(clay, in: Capsule())
+                    Button(intent: PokeIntent()) { label("戳一下") }.background(Color(white: 0.24), in: Capsule())
+                } else {
+                    Button(intent: ComfortIntent()) { label("哄哄他") }.background(clay, in: Capsule())
+                    Button(intent: IgnoreIntent()) { label("不管他") }.background(Color(white: 0.24), in: Capsule())
+                }
             }
             .buttonStyle(.plain)
         }
@@ -61,6 +66,7 @@ struct SceneView: View {
                 AwayTimer(since: since).font(.system(size: 15, weight: .heavy))
             } else {
                 Label("\(state.hearts)", systemImage: "heart.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(Color(red: 0.95, green: 0.55, blue: 0.52))
+                Text(Bond.name(state.hearts)).font(.system(size: 11)).foregroundStyle(.white.opacity(0.7))
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -71,7 +77,7 @@ struct SceneView: View {
 struct AwayTimer: View {
     var since: Date
     var body: some View {
-        Text(timerInterval: since...since.addingTimeInterval(8 * 3600), countsDown: false)
+        Text(timerInterval: since...since.addingTimeInterval(PetAttributes.longestVisit), countsDown: false)
             .monospacedDigit().multilineTextAlignment(.trailing).foregroundStyle(Color(red: 0.98, green: 0.78, blue: 0.40))
     }
 }

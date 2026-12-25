@@ -34,7 +34,20 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release view latest >/dev/null 2>&1 || gh release create latest --prerelease --title "最新測試版" --notes "還在測試。用 Sideloadly 裝，做法看 README。"
-          gh release upload latest IslandPet.ipa --clobber
+          python3 - <<'PY'
+          import json, os, datetime, re
+          v = re.search(r'MARKETING_VERSION: "(.+?)"', open("project.yml").read()).group(1)
+          raw = "https://raw.githubusercontent.com/jasoncheng627/IslandPet/main/App/Assets.xcassets/AppIcon.appiconset/icon.png"
+          app = {"name": "小籠包上島", "bundleIdentifier": "com.jasoncheng627.islandpet", "developerName": "jasoncheng627",
+                 "subtitle": "住在靈動島上、會吃醋的小寵物", "localizedDescription": "打開別家 AI，它就吃醋、開始計時。可以哄它、餵它、換角色。",
+                 "iconURL": raw, "tintColor": "C56A4C", "category": "entertainment",
+                 "versions": [{"version": v, "date": datetime.date.today().isoformat(), "localizedDescription": "測試版",
+                               "downloadURL": "https://github.com/jasoncheng627/IslandPet/releases/download/latest/IslandPet.ipa",
+                               "size": os.path.getsize("IslandPet.ipa"), "minOSVersion": "17.0"}],
+                 "appPermissions": {"entitlements": [], "privacy": {}}}
+          json.dump({"name": "IslandPet", "identifier": "com.jasoncheng627.source", "iconURL": raw, "apps": [app], "news": []}, open("apps.json", "w"), ensure_ascii=False, indent=2)
+          PY
+          gh release upload latest IslandPet.ipa apps.json --clobber
   pictures:
     needs: ipa
     runs-on: macos-15-intel
@@ -54,12 +67,11 @@ jobs:
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" build/Build/Products/Debug-iphonesimulator/IslandPet.app
           mkdir pictures
-          xcrun simctl launch "$id" com.jasoncheng627.islandpet -demo
-          sleep 40; xcrun simctl io "$id" screenshot pictures/1-app.png
-          xcrun simctl launch "$id" com.apple.Preferences
-          sleep 20; xcrun simctl io "$id" screenshot pictures/2-compact.png
-          for i in 3 4 5 6 7 8; do sleep 6; xcrun simctl io "$id" screenshot "pictures/$i.png"; done
-          xcrun simctl spawn "$id" log show --last 5m --style compact --predicate 'eventMessage CONTAINS[c] "islandpet" AND (messageType == error OR subsystem CONTAINS "activity" OR process == "chronod")' | tail -150 > pictures/log.txt || true
+          xcrun simctl launch "$id" com.jasoncheng627.islandpet -gallery
+          sleep 30; xcrun simctl io "$id" screenshot pictures/gallery.png
+          xcrun simctl terminate "$id" com.jasoncheng627.islandpet
+          xcrun simctl launch "$id" com.jasoncheng627.islandpet
+          sleep 12; xcrun simctl io "$id" screenshot pictures/app.png
       - name: Keep the pictures on their own branch
         if: always()
         run: |
