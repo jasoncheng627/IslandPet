@@ -59,7 +59,7 @@ struct PetView: View {
             }
         case .half:
             outlined(Ellipse(), skin, s).frame(width: 82 * s, height: 82 * s).position(x: 50 * s, y: 50 * s)
-            Ellipse().trim(from: 0.75, to: 1.25).fill(Color(red: 0.77, green: 0.42, blue: 0.30)).frame(width: 78 * s, height: 78 * s).position(x: 50 * s, y: 50 * s)
+            RightHalfShape().fill(Color(red: 0.77, green: 0.42, blue: 0.30))
             NoseShape().stroke(ink, style: StrokeStyle(lineWidth: line * s, lineCap: .round, lineJoin: .round))
         }
     }
@@ -158,6 +158,20 @@ struct NoseShape: Shape {
         path.move(to: point(rect, 50, 10))
         path.addCurve(to: point(rect, 59, 60), control1: point(rect, 45, 32), control2: point(rect, 50, 46))
         path.addQuadCurve(to: point(rect, 50, 66), control: point(rect, 61, 66))
+        return path
+    }
+}
+
+/// The right side of the round face, up to the line of the nose.
+struct RightHalfShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: point(rect, 50, 11))
+        path.addCurve(to: point(rect, 59, 60), control1: point(rect, 45, 32), control2: point(rect, 50, 46))
+        path.addQuadCurve(to: point(rect, 50, 66), control: point(rect, 61, 66))
+        path.addLine(to: point(rect, 50, 89))
+        path.addArc(center: point(rect, 50, 50), radius: 0.39 * rect.width, startAngle: .degrees(90), endAngle: .degrees(-90), clockwise: true)
+        path.closeSubpath()
         return path
     }
 }

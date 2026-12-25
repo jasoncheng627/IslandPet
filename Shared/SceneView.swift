@@ -16,7 +16,7 @@ struct SceneView: View {
                     Ellipse().fill(Color(red: 0.89, green: 0.62, blue: 0.62)).frame(width: 78, height: 6)
                 }
                 .frame(maxWidth: .infinity)
-                side.frame(width: 96)
+                side.frame(width: 104)
             }
             HStack(spacing: 8) {
                 if state.mood == .happy {
@@ -60,7 +60,7 @@ struct SceneView: View {
 
     private var side: some View {
         VStack(alignment: .trailing, spacing: 3) {
-            Text(state.line).font(.system(size: 13, weight: .bold)).multilineTextAlignment(.trailing).lineLimit(3).minimumScaleFactor(0.8)
+            Text(state.line).font(.system(size: 13, weight: .bold)).multilineTextAlignment(.trailing).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             if let since = state.awaySince {
                 Text("在 \(state.rival)").font(.system(size: 11)).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
                 AwayTimer(since: since).font(.system(size: 15, weight: .heavy))
